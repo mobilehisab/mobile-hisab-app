@@ -14062,102 +14062,133 @@ document.getElementById('btnAccountChangePassword').onclick=function(){
   }).observe(overlay, {attributes:true, attributeFilter:['class']});
 })();
 
-// ---------- v123: iOS keyboard scrolling for stock-entry and other form sheets ----------
-// Keep the existing, verified Sale Entry (sellOverlay) fix untouched. Apply the same
-// visible-viewport approach to the stock Add/Edit Entry sheet and other form overlays.
-(function installFormSheetKeyboardScrollFix(){
+// ---------- v256: single-owner iOS keyboard viewport manager for form sheets ----------
+// Keep the Add/Edit stock sheet in the real iOS visual viewport. The manager
+// deliberately does not react to visualViewport scroll events by scrolling the
+// form: that caused competing scroll adjustments while Safari was panning.
+(function installFormSheetKeyboardScrollFixV256(){
+  const overlay = document.getElementById('overlay');
+  if (!overlay) return;
+  const sheet = overlay.querySelector(':scope > .sheet');
+  if (!sheet) return;
   const isEditable = el => !!(el && el.matches && el.matches('input, textarea, select, [contenteditable="true"]'));
-  const pending = new WeakMap();
-  const overlays = () => Array.from(document.querySelectorAll('.overlay:not(#sellOverlay)'));
-  function getSheet(overlay){
-    return overlay.querySelector(':scope > .sheet') || overlay.querySelector('.sheet');
-  }
-  function keyboardState(){
+  let rafId = 0;
+  let revealTimers = [];
+  let lastKeyboardOpen = false;
+
+  function viewport(){
     const vv = window.visualViewport;
-    const keyboardOpen = !!(vv && (window.innerHeight - vv.height - vv.offsetTop) > 120);
-    document.documentElement.classList.toggle('mh-kb-open', keyboardOpen);
+    return {
+      top: vv ? Math.max(0, vv.offsetTop || 0) : 0,
+      height: vv ? Math.max(1, vv.height || window.innerHeight) : window.innerHeight,
+      width: vv ? Math.max(1, vv.width || window.innerWidth) : window.innerWidth
+    };
   }
-  function sync(overlay){
-    if (!overlay || overlay.classList.contains('hidden') || overlay.id === 'sellOverlay') return;
-    const sheet = getSheet(overlay);
-    if (!sheet) return;
-    const vv = window.visualViewport;
-    const top = vv ? Math.max(0, vv.offsetTop) : 0;
-    const height = vv ? vv.height : window.innerHeight;
-    overlay.style.setProperty('top', top + 'px', 'important');
-    overlay.style.setProperty('height', height + 'px', 'important');
+  function keyboardOpen(v){
+    return !!(window.visualViewport && (window.innerHeight - v.height - v.top) > 110);
+  }
+  function syncViewport(){
+    rafId = 0;
+    if (overlay.classList.contains('hidden')) return;
+    const v = viewport();
+    const open = keyboardOpen(v);
+    lastKeyboardOpen = open;
+    document.documentElement.classList.toggle('mh-kb-open', open);
+
+    // Use explicit pixel geometry rather than percentage height. On iOS the
+    // layout viewport can remain full-height while the visual viewport shrinks.
+    overlay.style.setProperty('top', v.top + 'px', 'important');
+    overlay.style.setProperty('left', '0px', 'important');
+    overlay.style.setProperty('right', '0px', 'important');
+    overlay.style.setProperty('width', v.width + 'px', 'important');
+    overlay.style.setProperty('height', v.height + 'px', 'important');
     overlay.style.setProperty('bottom', 'auto', 'important');
-    overlay.style.setProperty('align-items', 'flex-start', 'important');
+    overlay.style.setProperty('align-items', 'stretch', 'important');
     overlay.style.setProperty('overflow', 'hidden', 'important');
+
     sheet.style.setProperty('box-sizing', 'border-box', 'important');
-    sheet.style.setProperty('height', '100%', 'important');
-    sheet.style.setProperty('max-height', height + 'px', 'important');
+    sheet.style.setProperty('width', '100%', 'important');
+    sheet.style.setProperty('height', v.height + 'px', 'important');
     sheet.style.setProperty('min-height', '0', 'important');
+    sheet.style.setProperty('max-height', v.height + 'px', 'important');
+    sheet.style.setProperty('margin', '0', 'important');
     sheet.style.setProperty('overflow-y', 'auto', 'important');
     sheet.style.setProperty('overflow-x', 'hidden', 'important');
     sheet.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
     sheet.style.setProperty('overscroll-behavior-y', 'contain', 'important');
     sheet.style.setProperty('touch-action', 'pan-y', 'important');
+    sheet.style.setProperty('scroll-padding-bottom', '56px', 'important');
+
+    if (open) revealFocusedField();
   }
-  function reveal(overlay, el){
-    const sheet = getSheet(overlay);
-    if (!sheet || !isEditable(el)) return;
-    const list = pending.get(overlay) || [];
-    list.forEach(clearTimeout);
-    const timers = [70, 180, 350, 600, 950].map(delay => setTimeout(() => {
-      if (overlay.classList.contains('hidden') || document.activeElement !== el || !overlay.contains(el)) return;
-      sync(overlay);
-      const vv = window.visualViewport;
-      const viewportTop = vv ? Math.max(0, vv.offsetTop) : 0;
-      const viewportBottom = viewportTop + (vv ? vv.height : window.innerHeight);
-      const rect = el.getBoundingClientRect();
-      const marginTop = 14;
-      const marginBottom = 24; // leaves room for the iOS keyboard accessory/next-done bar
-      let delta = 0;
-      if (rect.bottom > viewportBottom - marginBottom) delta = rect.bottom - (viewportBottom - marginBottom);
-      else if (rect.top < viewportTop + marginTop) delta = rect.top - (viewportTop + marginTop);
-      if (Math.abs(delta) > 1) sheet.scrollTop += delta;
-    }, delay));
-    pending.set(overlay, timers);
+  function scheduleSync(){
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => requestAnimationFrame(syncViewport));
   }
-  function install(overlay){
-    if (!overlay || overlay.id === 'sellOverlay' || overlay.dataset.formKeyboardFix === '2') return;
-    overlay.dataset.formKeyboardFix = '2';
-    overlay.addEventListener('focusin', e => {
-      if (isEditable(e.target)) { sync(overlay); reveal(overlay, e.target); }
-    }, true);
-    new MutationObserver(() => {
-      if (!overlay.classList.contains('hidden')) setTimeout(() => {
-        sync(overlay);
-        const active = document.activeElement;
-        if (isEditable(active) && overlay.contains(active)) reveal(overlay, active);
-      }, 80);
-      else {
-        (pending.get(overlay) || []).forEach(clearTimeout);
-        ['top','height','bottom','align-items','overflow'].forEach(k => overlay.style.removeProperty(k));
-        const sheet = getSheet(overlay);
-        if (sheet) ['height','max-height','min-height','overflow-y','overflow-x','-webkit-overflow-scrolling','overscroll-behavior-y','touch-action'].forEach(k => sheet.style.removeProperty(k));
+  function revealFocusedField(){
+    const el = document.activeElement;
+    if (!isEditable(el) || !overlay.contains(el)) return;
+    const v = viewport();
+    const sheetRect = sheet.getBoundingClientRect();
+    const visibleTop = Math.max(v.top, sheetRect.top) + 12;
+    // Leave space above the iOS keyboard accessory/next-done strip.
+    const visibleBottom = Math.min(v.top + v.height, sheetRect.bottom) - 52;
+    const rect = el.getBoundingClientRect();
+    let delta = 0;
+    if (rect.bottom > visibleBottom) delta = rect.bottom - visibleBottom;
+    else if (rect.top < visibleTop) delta = rect.top - visibleTop;
+    if (Math.abs(delta) < 2) return;
+    const maxScroll = Math.max(0, sheet.scrollHeight - sheet.clientHeight);
+    const next = Math.max(0, Math.min(maxScroll, sheet.scrollTop + delta));
+    if (Math.abs(next - sheet.scrollTop) > 1) sheet.scrollTo({top: next, behavior: 'auto'});
+  }
+  function scheduleReveal(){
+    revealTimers.forEach(clearTimeout);
+    revealTimers = [0, 120, 280, 520, 850].map(ms => setTimeout(() => {
+      if (overlay.classList.contains('hidden')) return;
+      scheduleSync();
+      requestAnimationFrame(revealFocusedField);
+    }, ms));
+  }
+  overlay.addEventListener('focusin', e => {
+    if (!isEditable(e.target)) return;
+    scheduleSync();
+    scheduleReveal();
+  }, true);
+  overlay.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if (!isEditable(document.activeElement) || !overlay.contains(document.activeElement)) {
+        // Keep the keyboard class in sync while iOS dismisses its keyboard.
+        const v = viewport();
+        document.documentElement.classList.toggle('mh-kb-open', keyboardOpen(v));
       }
-    }).observe(overlay, {attributes:true, attributeFilter:['class']});
-  }
-  overlays().forEach(install);
-  keyboardState();
+    }, 180);
+  }, true);
+
   if (window.visualViewport) {
-    const onViewportChange = () => {
-      keyboardState();
-      overlays().forEach(overlay => {
-        if (overlay.classList.contains('hidden')) return;
-        sync(overlay);
-        const active = document.activeElement;
-        if (isEditable(active) && overlay.contains(active)) reveal(overlay, active);
-      });
-    };
-    window.visualViewport.addEventListener('resize', onViewportChange, {passive:true});
-    window.visualViewport.addEventListener('scroll', onViewportChange, {passive:true});
+    window.visualViewport.addEventListener('resize', () => {
+      scheduleSync();
+      if (isEditable(document.activeElement) && overlay.contains(document.activeElement)) scheduleReveal();
+    }, {passive:true});
+    // Visual viewport scroll changes geometry only. Do not force form scrolling here.
+    window.visualViewport.addEventListener('scroll', scheduleSync, {passive:true});
   }
-  window.addEventListener('resize', () => { keyboardState(); overlays().forEach(sync); }, {passive:true});
-  window.addEventListener('orientationchange', () => setTimeout(() => { keyboardState(); overlays().forEach(sync); }, 300));
-  document.addEventListener('focusout', () => setTimeout(keyboardState, 250), true);
+  window.addEventListener('resize', scheduleSync, {passive:true});
+  window.addEventListener('orientationchange', () => setTimeout(scheduleSync, 250), {passive:true});
+
+  new MutationObserver(() => {
+    if (!overlay.classList.contains('hidden')) {
+      scheduleSync();
+      if (isEditable(document.activeElement) && overlay.contains(document.activeElement)) scheduleReveal();
+    } else {
+      revealTimers.forEach(clearTimeout);
+      revealTimers = [];
+      document.documentElement.classList.remove('mh-kb-open');
+      ['top','left','right','width','height','bottom','align-items','overflow'].forEach(k => overlay.style.removeProperty(k));
+      ['width','height','min-height','max-height','margin','overflow-y','overflow-x','-webkit-overflow-scrolling','overscroll-behavior-y','touch-action','scroll-padding-bottom'].forEach(k => sheet.style.removeProperty(k));
+    }
+  }).observe(overlay, {attributes:true, attributeFilter:['class']});
+  scheduleSync();
 })();
 
 function updateOfflineBanner(){ const el=document.getElementById('offlineBanner'); if(el) el.style.display=navigator.onLine?'none':'block'; }
@@ -15657,6 +15688,6 @@ html.mh-kb-open body .sheet-actions,html.mh-kb-open body #overlay > .sheet .shee
 /* v254 · Add/Edit sheet: an old rule forces it to a full 100dvh with min-height, so with the keyboard open its bottom part (buttons bar, last fields) sat UNDER the keyboard and could not be scrolled into view.
    The keyboard script already sizes #overlay to the visible area (inline height) - make the sheet follow that height. */
 html body #overlay[style*="height"] > .sheet{height:100%!important;min-height:0!important;max-height:100%!important}
-/* v255: removed the old 45vh body overlay; it could cover the lower form area and interfere with scrolling. */
+/* v256: removed the old 45vh body overlay; it could cover the lower form area and interfere with scrolling. */
 </style>
 
