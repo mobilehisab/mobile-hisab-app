@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -14066,10 +14066,16 @@ document.getElementById('btnAccountChangePassword').onclick=function(){
 // Keep the existing, verified Sale Entry (sellOverlay) fix untouched. Apply the same
 // visible-viewport approach to the stock Add/Edit Entry sheet and other form overlays.
 (function installFormSheetKeyboardScrollFix(){
-  const isEditable = el => !!(el && el.matches && el.matches('input, textarea, select'));
-  const timers = new WeakMap();
+  const isEditable = el => !!(el && el.matches && el.matches('input, textarea, select, [contenteditable="true"]'));
+  const pending = new WeakMap();
+  const overlays = () => Array.from(document.querySelectorAll('.overlay:not(#sellOverlay)'));
   function getSheet(overlay){
     return overlay.querySelector(':scope > .sheet') || overlay.querySelector('.sheet');
+  }
+  function keyboardState(){
+    const vv = window.visualViewport;
+    const keyboardOpen = !!(vv && (window.innerHeight - vv.height - vv.offsetTop) > 120);
+    document.documentElement.classList.toggle('mh-kb-open', keyboardOpen);
   }
   function sync(overlay){
     if (!overlay || overlay.classList.contains('hidden') || overlay.id === 'sellOverlay') return;
@@ -14083,6 +14089,8 @@ document.getElementById('btnAccountChangePassword').onclick=function(){
     overlay.style.setProperty('bottom', 'auto', 'important');
     overlay.style.setProperty('align-items', 'flex-start', 'important');
     overlay.style.setProperty('overflow', 'hidden', 'important');
+    sheet.style.setProperty('box-sizing', 'border-box', 'important');
+    sheet.style.setProperty('height', '100%', 'important');
     sheet.style.setProperty('max-height', height + 'px', 'important');
     sheet.style.setProperty('min-height', '0', 'important');
     sheet.style.setProperty('overflow-y', 'auto', 'important');
@@ -14090,50 +14098,66 @@ document.getElementById('btnAccountChangePassword').onclick=function(){
     sheet.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
     sheet.style.setProperty('overscroll-behavior-y', 'contain', 'important');
     sheet.style.setProperty('touch-action', 'pan-y', 'important');
-    const active = document.activeElement;
-    if (isEditable(active) && overlay.contains(active)) reveal(overlay, active);
   }
   function reveal(overlay, el){
     const sheet = getSheet(overlay);
     if (!sheet || !isEditable(el)) return;
-    clearTimeout(timers.get(overlay));
-    timers.set(overlay, setTimeout(() => {
-      if (overlay.classList.contains('hidden') || document.activeElement !== el) return;
+    const list = pending.get(overlay) || [];
+    list.forEach(clearTimeout);
+    const timers = [70, 180, 350, 600, 950].map(delay => setTimeout(() => {
+      if (overlay.classList.contains('hidden') || document.activeElement !== el || !overlay.contains(el)) return;
+      sync(overlay);
       const vv = window.visualViewport;
-      const top = vv ? vv.offsetTop : 0;
-      const bottom = top + (vv ? vv.height : window.innerHeight);
-      const r = el.getBoundingClientRect();
-      const margin = 18;
-      if (r.bottom > bottom - margin) sheet.scrollTop += r.bottom - bottom + margin;
-      else if (r.top < top + margin) sheet.scrollTop -= top + margin - r.top;
-      setTimeout(() => {
-        if (overlay.classList.contains('hidden') || document.activeElement !== el) return;
-        const r2 = el.getBoundingClientRect();
-        const vv2 = window.visualViewport;
-        const top2 = vv2 ? vv2.offsetTop : 0;
-        const bottom2 = top2 + (vv2 ? vv2.height : window.innerHeight);
-        if (r2.bottom > bottom2 - margin) sheet.scrollTop += r2.bottom - bottom2 + margin;
-      }, 250);
-    }, 100));
+      const viewportTop = vv ? Math.max(0, vv.offsetTop) : 0;
+      const viewportBottom = viewportTop + (vv ? vv.height : window.innerHeight);
+      const rect = el.getBoundingClientRect();
+      const marginTop = 14;
+      const marginBottom = 24; // leaves room for the iOS keyboard accessory/next-done bar
+      let delta = 0;
+      if (rect.bottom > viewportBottom - marginBottom) delta = rect.bottom - (viewportBottom - marginBottom);
+      else if (rect.top < viewportTop + marginTop) delta = rect.top - (viewportTop + marginTop);
+      if (Math.abs(delta) > 1) sheet.scrollTop += delta;
+    }, delay));
+    pending.set(overlay, timers);
   }
   function install(overlay){
-    if (!overlay || overlay.id === 'sellOverlay' || overlay.dataset.formKeyboardFix === '1') return;
-    overlay.dataset.formKeyboardFix = '1';
+    if (!overlay || overlay.id === 'sellOverlay' || overlay.dataset.formKeyboardFix === '2') return;
+    overlay.dataset.formKeyboardFix = '2';
     overlay.addEventListener('focusin', e => {
       if (isEditable(e.target)) { sync(overlay); reveal(overlay, e.target); }
     }, true);
     new MutationObserver(() => {
-      if (!overlay.classList.contains('hidden')) setTimeout(() => sync(overlay), 80);
-      else ['top','height','bottom','align-items','overflow'].forEach(k => overlay.style.removeProperty(k));
+      if (!overlay.classList.contains('hidden')) setTimeout(() => {
+        sync(overlay);
+        const active = document.activeElement;
+        if (isEditable(active) && overlay.contains(active)) reveal(overlay, active);
+      }, 80);
+      else {
+        (pending.get(overlay) || []).forEach(clearTimeout);
+        ['top','height','bottom','align-items','overflow'].forEach(k => overlay.style.removeProperty(k));
+        const sheet = getSheet(overlay);
+        if (sheet) ['height','max-height','min-height','overflow-y','overflow-x','-webkit-overflow-scrolling','overscroll-behavior-y','touch-action'].forEach(k => sheet.style.removeProperty(k));
+      }
     }).observe(overlay, {attributes:true, attributeFilter:['class']});
   }
-  document.querySelectorAll('.overlay').forEach(install);
+  overlays().forEach(install);
+  keyboardState();
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => document.querySelectorAll('.overlay').forEach(o => sync(o)), {passive:true});
-    window.visualViewport.addEventListener('scroll', () => document.querySelectorAll('.overlay').forEach(o => sync(o)), {passive:true});
+    const onViewportChange = () => {
+      keyboardState();
+      overlays().forEach(overlay => {
+        if (overlay.classList.contains('hidden')) return;
+        sync(overlay);
+        const active = document.activeElement;
+        if (isEditable(active) && overlay.contains(active)) reveal(overlay, active);
+      });
+    };
+    window.visualViewport.addEventListener('resize', onViewportChange, {passive:true});
+    window.visualViewport.addEventListener('scroll', onViewportChange, {passive:true});
   }
-  window.addEventListener('resize', () => document.querySelectorAll('.overlay').forEach(o => sync(o)), {passive:true});
-  window.addEventListener('orientationchange', () => setTimeout(() => document.querySelectorAll('.overlay').forEach(o => sync(o)), 250));
+  window.addEventListener('resize', () => { keyboardState(); overlays().forEach(sync); }, {passive:true});
+  window.addEventListener('orientationchange', () => setTimeout(() => { keyboardState(); overlays().forEach(sync); }, 300));
+  document.addEventListener('focusout', () => setTimeout(keyboardState, 250), true);
 })();
 
 function updateOfflineBanner(){ const el=document.getElementById('offlineBanner'); if(el) el.style.display=navigator.onLine?'none':'block'; }
@@ -15066,109 +15090,6 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     fixStorage();
   }
 
-  /* 2) keyboard: lift the tapped field above the keyboard */
-  var SKIP={checkbox:1,radio:1,range:1,file:1,button:1,submit:1,reset:1,image:1,color:1};
-  var CLEAR=80;      /* px kept free above the keyboard (iOS accessory bar + small gap) */
-  var lastFocus=0;
-  function editable(el){
-    if(!el||!el.tagName) return false;
-    var n=el.tagName.toLowerCase();
-    if(n==='textarea') return true;
-    if(n==='input') return !SKIP[(el.type||'text').toLowerCase()];
-    return !!el.isContentEditable;
-  }
-  /* real vertical scroll panels only: horizontal chip rows / small boxes also report overflow-y:auto and must be ignored */
-  function isPanel(n){
-    var oy=getComputedStyle(n).overflowY;
-    return (oy==='auto'||oy==='scroll')&&n.scrollHeight>n.clientHeight+4&&n.clientHeight>=160;
-  }
-  function scroller(el){
-    var sheet=el.closest&&el.closest('.sheet,.sale-sheet,.modal,.dialog');
-    if(sheet){ var so=getComputedStyle(sheet).overflowY; if(so==='auto'||so==='scroll') return sheet; }
-    for(var n=el.parentElement;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){
-      if(isPanel(n)) return n;
-    }
-    for(var m=el.parentElement;m&&m!==document.body;m=m.parentElement){
-      if(getComputedStyle(m).position==='fixed') return m;
-    }
-    return null;
-  }
-  var padded=[];
-  function releasePadding(){
-    while(padded.length){
-      var n=padded.pop();
-      n.style.paddingBottom=n.getAttribute('data-mh-pb')||'';
-      n.removeAttribute('data-mh-pb');
-      n.__mhExtra=0;
-    }
-  }
-  function scrollBy(sc,dy){
-    if(!sc){ window.scrollBy(0,dy); return; }
-    var before=sc.scrollTop;
-    sc.scrollTop=before+dy;
-    var moved=sc.scrollTop-before;
-    if(dy>0&&moved<dy-1){
-      /* container cannot scroll far enough: add temporary bottom space (capped; removed when the field loses focus) */
-      var need=dy-moved;
-      if(!sc.hasAttribute('data-mh-pb')){
-        sc.setAttribute('data-mh-pb',sc.style.paddingBottom||'');
-        sc.__mhBase=parseFloat(getComputedStyle(sc).paddingBottom)||0; sc.__mhExtra=0; padded.push(sc);
-      }
-      sc.__mhExtra=Math.min(window.innerHeight*0.6,(sc.__mhExtra||0)+need);
-      sc.style.paddingBottom=(sc.__mhBase+sc.__mhExtra)+'px';
-      sc.scrollTop+=need;
-    }
-  }
-  /* Moves the field only if it is hidden by the keyboard OR by the sticky button bar at the bottom of the sheet, and only as far as needed. */
-  function bottomObstruction(sc,bottom){
-    if(!sc) return 0;
-    var ob=0, nodes=sc.querySelectorAll('.sheet-actions,[class*="actions"],[class*="footer"],[class*="sticky"]');
-    for(var i=0;i<nodes.length;i++){
-      var k=nodes[i], pos=getComputedStyle(k).position;
-      if(pos!=='sticky'&&pos!=='fixed') continue;
-      var kr=k.getBoundingClientRect();
-      if(kr.height>0&&kr.bottom>bottom-6&&kr.top<bottom) ob=Math.max(ob,bottom-kr.top);
-    }
-    return ob;
-  }
-  function reveal(el,mode){
-    if(!el||document.activeElement!==el) return;
-    var vv=window.visualViewport;
-    var top=vv?vv.offsetTop:0, h=vv?vv.height:window.innerHeight, bottom=top+h;
-    var sc=scroller(el);
-    var r=el.getBoundingClientRect();
-    var anchor=r.top+Math.min(r.height,120);      /* tall textareas: keep their first lines in view */
-    var limit=bottom-Math.max(CLEAR,bottomObstruction(sc,bottom)+16);
-    var dy=0;
-    if(anchor>limit){
-      dy = anchor-limit;
-    } else if(r.top<top+8){
-      dy = r.top-(top+12);
-    }
-    if(Math.abs(dy)>1) scrollBy(sc,dy);
-  }
-  /* html.mh-kb-open lets the CSS drop the bottom safe-area padding of the sticky button bar while the keyboard is up */
-  function kbState(){
-    var vv=window.visualViewport; if(!vv) return;
-    var kb=window.innerHeight-vv.height-vv.offsetTop;
-    document.documentElement.classList.toggle('mh-kb-open',kb>120);
-  }
-  document.addEventListener('focusin',function(e){
-    if(!editable(e.target)) return;
-    var el=e.target; lastFocus=Date.now();
-    [60,250,450,750,1100,1600].forEach(function(ms){ setTimeout(function(){ kbState(); reveal(el,'comfort'); },ms); });
-  },true);
-  document.addEventListener('focusout',function(){ setTimeout(function(){ kbState(); if(!editable(document.activeElement)) releasePadding(); },300); },true);
-  document.addEventListener('input',function(e){ if(editable(e.target)) reveal(e.target,'visible'); },true);
-  if(window.visualViewport){
-    var onVV=function(){
-      kbState();
-      var a=document.activeElement; if(!editable(a)) return;
-      reveal(a,(Date.now()-lastFocus<1500)?'comfort':'visible');
-    };
-    window.visualViewport.addEventListener('resize',onVV,{passive:true});
-    window.visualViewport.addEventListener('scroll',onVV,{passive:true});
-  }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watchStorage); else watchStorage();
   setTimeout(watchStorage,800);
@@ -15736,7 +15657,6 @@ html.mh-kb-open body .sheet-actions,html.mh-kb-open body #overlay > .sheet .shee
 /* v254 · Add/Edit sheet: an old rule forces it to a full 100dvh with min-height, so with the keyboard open its bottom part (buttons bar, last fields) sat UNDER the keyboard and could not be scrolled into view.
    The keyboard script already sizes #overlay to the visible area (inline height) - make the sheet follow that height. */
 html body #overlay[style*="height"] > .sheet{height:100%!important;min-height:0!important;max-height:100%!important}
-/* the strip between the visible area and the keyboard (where the iOS accessory bar floats) must not show the page behind the sheet */
-html.mh-kb-open:has(.overlay:not(.hidden)) body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:45vh;background:#fff;z-index:999;pointer-events:none}
+/* v255: removed the old 45vh body overlay; it could cover the lower form area and interfere with scrolling. */
 </style>
 
