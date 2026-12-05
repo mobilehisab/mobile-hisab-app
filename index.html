@@ -9803,11 +9803,7 @@ document.getElementById('btnReportsPdf').onclick = function(){
     '<tr><td>Total expenses</td><td style="text-align:right;">-'+fmt(expensesTotal)+'</td></tr>'+
     '<tr class="net"><td>Net profit</td><td style="text-align:right;">'+fmt(netProfit)+'</td></tr>'+
     '</table>'+
-
-    '
-
-
-</body></html>';
+    '</body></html>';
   const w = window.open('', '_blank');
   if(!w){ alert('Popup block ho gaya — browser settings mein popups allow karein aur dobara koshish karein.'); return; }
   w.document.open();
