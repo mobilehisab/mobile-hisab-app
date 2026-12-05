@@ -2358,6 +2358,21 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
   background:#fff !important;
 }
 </style>
+<style id="phase2PersonalNavigationStyles">
+#personalAccountHome .personal-nav-button{border:0;background:transparent;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.66;font-size:20px}
+#personalAccountHome .personal-nav-button small{font-size:10px;font-weight:700}
+#personalAccountHome .personal-nav-button.is-active{opacity:1;color:var(--accent,#f59e0b)}
+#personalAccountHome .market-category-chip{white-space:nowrap;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700}
+#personalAccountHome .market-category-chip:active,#personalAccountHome .personal-nav-button:active{transform:scale(.97)}
+@media(min-width:700px){#personalAccountHome #personalScreenHost{max-width:760px;margin:0 auto}#personalAccountHome header{padding-left:max(17px,calc((100vw - 760px)/2));padding-right:max(17px,calc((100vw - 760px)/2))}#personalAccountHome nav{max-width:760px;margin:0 auto}}
+</style>
+<style id="phase4MarketplaceDraftStyles">
+.marketplace-draft-control{display:flex;flex-direction:column;gap:4px;margin:9px 0 3px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.marketplace-draft-control button{align-self:flex-start;border:1px solid var(--accent);border-radius:8px;padding:7px 10px;background:transparent;color:var(--text);font-weight:750;font-size:12px}
+.marketplace-draft-control button[aria-pressed="true"]{background:var(--accent);color:#171717}
+.marketplace-draft-control button:disabled{opacity:.45;cursor:not-allowed}
+.marketplace-draft-control small{font-size:10px;color:var(--text-dim)}
+</style>
 </head>
 <body class="mh-urdu-mode">
 <style id="mh-demo-styles">#mhDemoRibbon{display:none;position:sticky;top:0;z-index:9999;background:#7c3aed;color:#fff;padding:8px 12px;text-align:center;font:700 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}#mhDemoRibbon button{margin-left:10px;border:1px solid rgba(255,255,255,.65);border-radius:8px;background:transparent;color:#fff;padding:5px 9px;font-weight:800}body.mh-demo-active #mhDemoRibbon{display:block}body.mh-demo-active .app{padding-top:0}</style>
@@ -3189,6 +3204,8 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
           <div class="auth-subtitle" id="authFormSubtitle">Email aur password se continue karein</div>
 
           <div id="accSignupOnlyFields" style="display:none;">
+            <div class="field"><label>Account Type</label><select id="acc-account-type"><option value="shop" selected>Shopkeeper</option><option value="user">Normal User</option></select></div>
+            <div id="accShopSignupFields">
             <div class="field"><label>Shop Name</label><input type="text" id="acc-shopname" required placeholder="e.g. Z Mobile" autocomplete="organization"></div>
             <div class="field"><label>Owner Name</label><input type="text" id="acc-ownername" required placeholder="Owner ka naam" autocomplete="name"></div>
             <div class="field"><label>Shop Phone Number</label><input type="tel" id="acc-shopphone" required placeholder="03xx xxxxxxx" autocomplete="tel"></div>
@@ -3196,6 +3213,12 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
             <div class="field"><label>City</label><input type="text" id="acc-shopcity" required placeholder="e.g. Rahim Yar Khan" autocomplete="address-level2"></div>
             <div class="field"><label>Aapki shop rented hai ya apni?</label><select id="acc-rent-type" required data-locked-default="rented"><option value="rented" selected>Rent par</option><option value="owned">Apni shop</option></select></div>
             <div id="acc-rent-fields" style="display:block;"><div class="field"><label>Monthly rent (Rs.)</label><input id="acc-rent-amount" required type="number" min="1" placeholder="20000"></div><div class="field"><label>Har mahine rent ki date (1–31)</label><input id="acc-rent-day" required type="number" min="1" max="31" placeholder="5"></div><div class="settings-note">Rent ki amount aur date sahi likhein taake reminder aur expenses sahi rahen.</div></div>
+            </div>
+            <div id="accPersonalSignupFields" style="display:none;">
+              <div class="field"><label>Full Name</label><input type="text" id="acc-person-name" placeholder="Apna naam" autocomplete="name"></div>
+              <div class="field"><label>Phone Number (optional)</label><input type="tel" id="acc-person-phone" placeholder="03xx xxxxxxx" autocomplete="tel"></div>
+              <div class="field"><label>City (optional)</label><input type="text" id="acc-person-city" placeholder="e.g. Rahim Yar Khan" autocomplete="address-level2"></div>
+            </div>
           </div>
 
           <div class="field"><label>Email</label><input type="email" id="acc-email" required placeholder="aap@example.com" autocomplete="username"></div>
@@ -3272,6 +3295,61 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
           <button class="btn-cancel" id="btnAccountLogout" style="width:100%;margin-top:14px;padding:12px;">Logout from this device</button>
         </div>
       </div>
+    </div>
+    <div id="personalAccountHome" style="display:none;position:fixed;inset:0;z-index:10020;background:var(--bg,#111);color:var(--text,#fff);overflow:hidden;">
+      <header style="height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--border,#444);background:var(--card,#222);">
+        <div style="font-size:21px;font-weight:850;letter-spacing:-.4px;">Mobile <span style="color:var(--accent,#f59e0b);">Market</span></div>
+        <button type="button" id="personalHeaderAccount" aria-label="Open account" style="width:38px;height:38px;border-radius:50%;border:1px solid var(--border,#555);background:var(--bg,#111);color:inherit;font-weight:800;">U</button>
+      </header>
+      <main id="personalScreenHost" style="height:calc(100% - 126px);overflow:auto;padding:17px 16px 26px;">
+        <section class="personal-screen" data-personal-screen="home">
+          <div style="font-size:23px;font-weight:850;">Used Mobile Marketplace</div>
+          <div style="opacity:.72;font-size:13px;margin-top:5px;">Apna pasandeeda used mobile dhoondein.</div>
+          <div style="display:flex;gap:8px;margin:17px 0 15px;">
+            <input id="marketSearchInput" type="search" placeholder="Brand ya model search karein" style="min-width:0;flex:1;padding:13px 14px;border-radius:12px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;">
+            <button type="button" id="marketSearchButton" style="padding:0 15px;border:0;border-radius:12px;background:var(--accent,#f59e0b);color:#171717;font-weight:800;">Search</button>
+          </div>
+          <div style="display:flex;gap:8px;overflow:auto;padding-bottom:7px;">
+            <button type="button" class="market-category-chip" data-query="iPhone">iPhone</button>
+            <button type="button" class="market-category-chip" data-query="Samsung">Samsung</button>
+            <button type="button" class="market-category-chip" data-query="Google Pixel">Google Pixel</button>
+            <button type="button" class="market-category-chip" data-query="Infinix">Infinix</button>
+          </div>
+          <div style="margin-top:19px;padding:18px;border:1px dashed var(--border,#666);border-radius:15px;background:var(--card,#222);">
+            <div style="font-weight:800;font-size:16px;">Listings yahan nazar aayengi</div>
+            <p style="opacity:.72;font-size:13px;line-height:1.55;margin:7px 0 0;">Marketplace ka interface tayyar hai. Public listings connect hone ke baad available mobiles yahan show honge.</p>
+          </div>
+          <div id="marketSearchStatus" aria-live="polite" style="font-size:12px;opacity:.7;margin-top:10px;"></div>
+        </section>
+        <section class="personal-screen" data-personal-screen="community" style="display:none;">
+          <div style="font-size:23px;font-weight:850;">Community</div>
+          <p style="opacity:.72;font-size:13px;">Mobile users aur shopkeepers ki community.</p>
+          <div style="margin-top:18px;padding:18px;border:1px dashed var(--border,#666);border-radius:15px;background:var(--card,#222);">
+            <div style="font-weight:800;">Community feed tayyar ho rahi hai</div>
+            <p style="opacity:.72;font-size:13px;line-height:1.55;margin:7px 0 0;">Posts, photos, videos, likes aur comments backend integration ke aglay stage mein add honge.</p>
+          </div>
+        </section>
+        <section class="personal-screen" data-personal-screen="chats" style="display:none;">
+          <div style="font-size:23px;font-weight:850;">Chats</div>
+          <p style="opacity:.72;font-size:13px;">Buyers aur sellers ke sath aapki conversations.</p>
+          <div style="margin-top:18px;padding:18px;border:1px dashed var(--border,#666);border-radius:15px;background:var(--card,#222);">
+            <div style="font-weight:800;">Abhi koi conversation nahi</div>
+            <p style="opacity:.72;font-size:13px;line-height:1.55;margin:7px 0 0;">Messaging system connect hone ke baad aapke messages aur unread chats yahan aayenge.</p>
+          </div>
+        </section>
+        <section class="personal-screen" data-personal-screen="account" style="display:none;">
+          <div style="font-size:23px;font-weight:850;">Personal Account</div>
+          <div id="personalAccountName" style="font-weight:750;margin-top:15px;"></div>
+          <div style="opacity:.72;font-size:13px;margin-top:6px;">Aapka Normal User account active hai.</div>
+          <button type="button" id="btnPersonalLogout" class="btn-cancel" style="width:100%;margin-top:22px;padding:13px;">Logout</button>
+        </section>
+      </main>
+      <nav aria-label="Main navigation" style="height:64px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border,#444);background:var(--card,#222);padding-bottom:env(safe-area-inset-bottom,0px);">
+        <button type="button" class="personal-nav-button is-active" data-personal-tab="home"><span>⌂</span><small>Home</small></button>
+        <button type="button" class="personal-nav-button" data-personal-tab="community"><span>◎</span><small>Community</small></button>
+        <button type="button" class="personal-nav-button" data-personal-tab="chats"><span>▢</span><small>Chats</small></button>
+        <button type="button" class="personal-nav-button" data-personal-tab="account"><span>○</span><small>Account</small></button>
+      </nav>
     </div>
     <div id="accountCloseRow" style="display:none;"></div>
   </div>
@@ -6037,6 +6115,7 @@ function renderList(){
   listEl.querySelectorAll('[data-sell]').forEach(function(b){b.onclick=function(){openSell(b.dataset.sell);};});
   listEl.querySelectorAll('[data-split]').forEach(function(b){b.onclick=function(){splitEntry(b.dataset.split);};});
   listEl.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){shareEntry(b.dataset.share);};});
+  listEl.querySelectorAll('[data-marketplace-toggle]').forEach(function(b){b.onclick=function(){toggleMarketplaceDraft(b.dataset.marketplaceToggle);};});
   listEl.querySelectorAll('[data-piece-brand]').forEach(function(b){
     b.onclick = function(){ openAddPiece(decodeURIComponent(b.dataset.pieceBrand), decodeURIComponent(b.dataset.pieceModel)); };
   });
@@ -6381,6 +6460,71 @@ function adminCombinedShopBadge(e){
   return '<div class="admin-combined-shop-label">🏪 '+adminEscape(shopName)+'</div>';
 }
 
+function marketplaceDraftControlHtml(e){
+  if(userRole!=='shop' || isAdminShopView()) return '';
+  const enabled=!!(e && e.marketplaceEnabled);
+  const eligible=!!e && !e.sold && !isReturnedSale(e) && Number(e.quantity||0)>0;
+  const label=enabled?'Public Listing: ON':'Publish on Marketplace';
+  return '<div class="marketplace-draft-control">'+
+    '<button type="button" data-marketplace-toggle="'+String(e.id).replace(/"/g,'&quot;')+'" '+(!eligible&&!enabled?'disabled':'')+' aria-pressed="'+(enabled?'true':'false')+'">'+
+    (enabled?'✓ ':'＋ ')+label+'</button>'+
+    '<small>'+(enabled?'Public listing enabled — price/stock sync with cloud':'Publish this available mobile to the public marketplace')+'</small>'+
+    '</div>';
+}
+function marketplaceListingDocId(entryId){
+  return encodeURIComponent(String(userShopId||'')+'_'+String(entryId||''));
+}
+async function setMarketplaceListing(entry, shouldPublish){
+  if(!fbDb || !fbUser || !userShopId || userRole!=='shop' || userAccessStatus!=='active'){
+    throw new Error('Active shopkeeper cloud session required');
+  }
+  const ref=fbDb.collection('marketplaceListings').doc(marketplaceListingDocId(entry.id));
+  if(!shouldPublish){ await ref.delete(); return; }
+  const payload=buildPublicMarketplaceListing(entry,shopProfile,fbUser.uid);
+  if(!payload) throw new Error('Ye mobile available listing ke liye eligible nahi hai');
+  await ref.set(payload,{merge:false});
+}
+async function syncMarketplaceListingsToCloud(){
+  if(!fbDb || !fbUser || !userShopId || userRole!=='shop' || userAccessStatus!=='active' || !navigator.onLine) return;
+  const jobs=[];
+  inventory.forEach(function(entry){
+    if(!entry || !entry.id) return;
+    const ref=fbDb.collection('marketplaceListings').doc(marketplaceListingDocId(entry.id));
+    if(entry.marketplaceEnabled && !entry.sold && !isReturnedSale(entry) && Number(entry.quantity||0)>0){
+      const payload=buildPublicMarketplaceListing(entry,shopProfile,fbUser.uid);
+      if(payload) jobs.push(ref.set(payload,{merge:false}));
+      else jobs.push(ref.delete().catch(function(){}));
+    }else if(entry.marketplaceEnabled){
+      // Keep the local publish preference; unavailable items are removed publicly.
+      jobs.push(ref.delete().catch(function(){}));
+    }
+  });
+  if(jobs.length) await Promise.all(jobs);
+}
+async function toggleMarketplaceDraft(entryId){
+  if(isAdminShopView() || userRole!=='shop'){showToast('Sirf shop owner is setting ko change kar sakta hai.');return;}
+  const entry=inventory.find(function(x){return String(x.id)===String(entryId);});
+  if(!entry){showToast('Inventory entry nahi mili.');return;}
+  const enable=!entry.marketplaceEnabled;
+  if(enable && (entry.sold || isReturnedSale(entry) || Number(entry.quantity||0)<=0)){
+    showToast('Sirf available mobile publish ho sakta hai.');return;
+  }
+  if(!fbUser || !fbDb || !navigator.onLine){
+    showToast('Marketplace publish/unpublish ke liye internet aur active cloud login zaroori hai.');return;
+  }
+  try{
+    if(enable) await setMarketplaceListing(entry,true);
+    else await setMarketplaceListing(entry,false);
+    entry.marketplaceEnabled=enable;
+    await saveInventory();
+    render();
+    showToast(enable?'Mobile marketplace par publish ho gaya.':'Public listing unpublish ho gayi.');
+  }catch(err){
+    console.error('Marketplace publish action failed',err);
+    showToast('Publish nahi ho saka. Firestore Rules aur internet connection check karein.');
+  }
+}
+
 function renderSingleStockCard(e){
   const outOfStock = (e.quantity||0) <= 0;
   const canSplit = !outOfStock && (e.quantity||1) > 1;
@@ -6397,6 +6541,7 @@ function renderSingleStockCard(e){
     (e.buy!=null ? (expenseArrayTotal(e.phoneExpenses)>0 ? '<div class="sale-meta">Total Cost: <span class="num">'+fmt(entryTotalCost(e))+'</span></div>' : '<div class="sale-meta">Buy price: <span class="num">'+fmt(displayBuyPrice(e.buy))+'</span></div>') : '')+
     activityDateHtml(e)+
     (e.notes ? '<div class="sale-meta">'+e.notes+'</div>' : '')+
+    marketplaceDraftControlHtml(e)+
     (canSplit ? '<div class="sale-meta">Ye '+e.quantity+' pieces ek sath ek hi price/condition ke sath saved hain. Agar inki price/condition alag karni hai to Split dabayein.</div>' : '')+
     '<div class="card-actions">'+
       '<button data-edit="'+e.id+'">Edit</button>'+
@@ -6435,6 +6580,7 @@ function renderStockGroup(g){
       (e.buy!=null ? (expenseArrayTotal(e.phoneExpenses)>0 ? '<div class="sale-meta">Total Cost: <span class="num">'+fmt(entryTotalCost(e))+'</span></div>' : '<div class="sale-meta">Buy: <span class="num">'+fmt(displayBuyPrice(e.buy))+'</span></div>') : '')+
       activityDateHtml(e)+
       (e.notes ? '<div class="sale-meta">'+e.notes+'</div>' : '')+
+      marketplaceDraftControlHtml(e)+
       '<div class="card-actions">'+
         '<button data-edit="'+e.id+'">Edit</button>'+
         (outOfStock ? '' : '<button class="sell-btn" data-sell="'+e.id+'">Sell</button>')+
@@ -12372,6 +12518,15 @@ function setAuthGateView(mode){ // 'checking' | 'locked' | 'unlocked'
   const note = document.getElementById('accountOverlayNote');
   const appEl = document.querySelector('.app');
   const fab = document.getElementById('fabAdd');
+  const personalHome=document.getElementById('personalAccountHome');
+  if(personalHome) personalHome.style.display=mode==='personal'?'block':'none';
+  if(mode === 'personal'){
+    setSessionSplash(false);
+    overlay.classList.add('hidden');
+    if(appEl) appEl.style.visibility='hidden'; if(fab) fab.style.display='none';
+    const nameEl=document.getElementById('personalAccountName');if(nameEl)nameEl.textContent=userPersonalName||(fbUser&&fbUser.displayName)||'Personal account';
+    return;
+  }
   if(mode === 'checking'){
     // Never expose a half-rendered dashboard while Firebase restores the
     // session. Show a clean branded splash instead. App Lock can be placed
@@ -12497,20 +12652,27 @@ function resolveUserRoleAndShop(user){
       userRole='admin'; userShopId=user.uid; userAccessStatus='active'; userAccessReason=''; try{localStorage.setItem('mobileLedger_lastAdminSession','1');}catch(e){}
       return fbDb.collection('users').doc(user.uid).set({role:'admin',shopId:user.uid,accessStatus:'active',email:user.email||null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
-    userRole='shop'; userShopId=user.uid; userAccessStatus='active'; userAccessReason='';
     const d=snap.exists ? (snap.data()||{}) : {};
+    // Preserve the account's stored role and access state. Only legacy accounts
+    // without a user document are initialized as active shopkeeper accounts.
+    userRole=d.role||'shop';
+    userShopId=userRole==='user'?null:(d.shopId||user.uid);
+    userAccessStatus=d.accessStatus||'active';
+    userAccessReason=d.accessReason||'';
+    userPersonalName=d.displayName||user.displayName||'';
+    if(userRole==='user') return Promise.resolve();
     // Restore mandatory shop-profile fields from the account document onto a
     // fresh device before the Google profile-completion gate is evaluated.
     if(d.shopName || d.ownerName || d.shopPhone || d.shopAddress || d.shopCity){
       const restoredProfile=Object.assign({},shopProfile,{shopName:d.shopName||shopProfile.shopName||'',ownerName:d.ownerName||shopProfile.ownerName||'',shopPhone:d.shopPhone||shopProfile.shopPhone||'',shopAddress:d.shopAddress||shopProfile.shopAddress||'',shopCity:d.shopCity||shopProfile.shopCity||'',rentType:d.rentType||shopProfile.rentType||'rented',monthlyRent:Number(d.monthlyRent!=null?d.monthlyRent:shopProfile.monthlyRent)||0,rentDueDay:Number(d.rentDueDay!=null?d.rentDueDay:shopProfile.rentDueDay)||1});
       try{localStorage.setItem(shopScopedStorageKeyForId(LS_SHOP_PROFILE_KEY,user.uid),JSON.stringify(restoredProfile));}catch(e){}
     }
-    const payload={role:'shop',shopId:user.uid,accessStatus:'active',accessReason:'',email:user.email||d.email||null,shopName:d.shopName||shopProfile.shopName||'',ownerName:d.ownerName||shopProfile.ownerName||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    const payload={role:userRole,shopId:userShopId,accessStatus:userAccessStatus,accessReason:userAccessReason,email:user.email||d.email||null,shopName:d.shopName||shopProfile.shopName||'',ownerName:d.ownerName||shopProfile.ownerName||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
     return fbDb.collection('users').doc(user.uid).set(payload,{merge:true});
   }).catch(function(err){
     console.error('Could not resolve user role', err);
     if(admin){ userRole='admin'; userShopId=user.uid; userAccessStatus='active'; try{localStorage.setItem('mobileLedger_lastAdminSession','1');}catch(e){} }
-    else { userRole='shop'; userShopId=user.uid; userAccessStatus='active'; userAccessReason=''; }
+    else { userRole='shop'; userShopId=user.uid; /* Do not locally override a stored suspension if Firestore is unavailable. */ }
   }).then(function(){ return Promise.resolve(); });
 }
 function fillTemplate(text, data){
@@ -12533,7 +12695,7 @@ function setAccessGate(status, reason){
   if(map){ if(title) title.textContent=map.title; if(msg) msg.textContent=map.msg; if(pill){pill.textContent=map.pill;pill.className='access-status '+map.cls;} }
   if(r){ r.textContent=reason ? 'Reason: '+reason : ''; r.style.display=reason?'block':'none'; }
 }
-function accessStatusAllowsUse(){ return !!fbUser && (userRole==='admin' || userRole==='shop'); }
+function accessStatusAllowsUse(){ return !!fbUser && (userRole==='admin' || userRole==='shop' || userRole==='user') && userAccessStatus==='active'; }
 
 
 
@@ -12861,8 +13023,13 @@ function initFirebaseSync(){
         saveCurrentAccountEmail(user.email || '');
         try{ localStorage.setItem(LS_WAS_LOGGED_IN_KEY, '1'); }catch(e){}
         resolveUserRoleAndShop(user).then(function(){
-          activateShopStorage(userShopId);
           updateAccountUI();
+          if(userRole==='user'){
+            subscribeUserNotifications();
+            setAuthGateView(userAccessStatus==='active'?'personal':'locked');
+            return;
+          }
+          activateShopStorage(userShopId);
           globalModelLibrary={};
           globalModelLibraryLoaded={};
           // Google accounts must complete the mandatory shop profile before
@@ -13201,14 +13368,23 @@ function subscribeUserNotifications(){
   accessStatusUnsub=fbDb.collection('users').doc(fbUser.uid).onSnapshot(function(snap){
     if(!snap.exists) return;
     const d=snap.data()||{};
-    const prev=userAccessStatus;
-    userAccessStatus=d.accessStatus||'pending';
+    const prevStatus=userAccessStatus;
+    const prevRole=userRole;
+    userRole=d.role||userRole;
+    userShopId=userRole==='user'?null:(d.shopId||fbUser.uid);
+    userAccessStatus=d.accessStatus||'active';
     userAccessReason=d.accessReason||'';
-    if(prev!==userAccessStatus){
+    userPersonalName=d.displayName||userPersonalName||fbUser.displayName||'';
+    if(prevStatus!==userAccessStatus || prevRole!==userRole){
       updateAccountUI();
       if(accessStatusAllowsUse()){
-        setAuthGateView('unlocked');
-        if(!cloudUnsub && userShopId) startCloudSync(userShopId);
+        if(userRole==='user'){
+          if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
+          setAuthGateView('personal');
+        }else{
+          setAuthGateView('unlocked');
+          if(!cloudUnsub && userShopId) startCloudSync(userShopId);
+        }
       }else{
         if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
         setAccessGate(userAccessStatus,userAccessReason);
@@ -13220,12 +13396,25 @@ function refreshAccessState(){
   if(!fbDb || !fbUser) return;
   fbDb.collection('users').doc(fbUser.uid).get().then(function(snap){
     if(!snap.exists) return;
-    const d=snap.data()||{}; userRole=d.role||userRole; userShopId=d.shopId||userShopId; userAccessStatus='active'; userAccessReason='';
+    const d=snap.data()||{};
+    userRole=d.role||userRole;
+    userShopId=userRole==='user'?null:(d.shopId||userShopId||fbUser.uid);
+    userAccessStatus=d.accessStatus||'active';
+    userAccessReason=d.accessReason||'';
+    userPersonalName=d.displayName||userPersonalName||fbUser.displayName||'';
     updateAccountUI();
     if(accessStatusAllowsUse()){
-      setAuthGateView('unlocked');
-      if(!cloudUnsub) startCloudSync(userShopId);
-    }else setAccessGate(userAccessStatus,userAccessReason);
+      if(userRole==='user'){
+        if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
+        setAuthGateView('personal');
+      }else{
+        setAuthGateView('unlocked');
+        if(!cloudUnsub && userShopId) startCloudSync(userShopId);
+      }
+    }else{
+      if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
+      setAccessGate(userAccessStatus,userAccessReason);
+    }
   });
 }
 function saveAccessTemplates(){
@@ -13438,6 +13627,44 @@ async function flushCloudHistoryQueue(){
 // Firestore shop document keeps the live data. Large historical backups and
 // activity states are stored in chunked subcollections rather than inflating
 // the main shop document beyond Firestore's 1 MiB document limit.
+// ---------- Marketplace public listing safety layer ----------
+// This mapper is deliberately an allowlist. Never spread/copy an inventory
+// record into a public document: inventory records contain private business,
+// seller, customer, cost, IMEI and internal notes.
+// Public publishing uses this allowlist projection. Photos remain omitted because
+// the current app stores them locally and has no public media host.
+function buildPublicMarketplaceListing(entry, profile, ownerUid){
+  if(!entry || !ownerUid) return null;
+  const qty=Math.max(0,Number(entry.quantity)||0);
+  if(entry.sold || qty<=0 || isReturnedSale(entry)) return null;
+  const brand=String(entry.brand||'').trim();
+  const model=String(entry.model||'').trim();
+  if(!brand || !model) return null;
+  const cleanText=function(value,max){
+    return String(value==null?'':value).replace(/[<>]/g,'').trim().slice(0,max);
+  };
+  const safeProfile=profile&&typeof profile==='object'?profile:{};
+  const payload={
+    ownerUid:String(ownerUid),
+    shopId:String(userShopId||ownerUid),
+    inventoryId:String(entry.id||''),
+    brand:cleanText(brand,60),
+    model:cleanText(model,100),
+    ram:cleanText(entry.ram,30),
+    storage:cleanText(entry.storage,30),
+    condition:cleanText(entry.condition,50),
+    status:cleanText(entry.status,50),
+    batteryHealth:cleanText(getEntryPlatform(brand)==='iphone'?entry.battery:'',30),
+    priceRange:cleanText(entry.range,80),
+    quantity:qty,
+    shopName:cleanText(safeProfile.shopName,100),
+    listingStatus:'available',
+    updatedAtClient:new Date().toISOString()
+  };
+  // Photos are intentionally omitted: current app photos are local-only and
+  // not yet available from a public media host.
+  return payload;
+}
 function buildCloudPayload(){
   return {
     inventory: inventory.map(function(e){ const c = Object.assign({}, e); delete c.photos; return c; }),
@@ -13497,6 +13724,8 @@ function attemptPush(){
       try{localStorage.setItem(shopStorageKey(LS_MANUAL_DUES_KEY),JSON.stringify(manualDues));localStorage.setItem(shopStorageKey(LS_MANUAL_DUE_PAYMENTS_KEY),JSON.stringify(manualDuePayments));}catch(e){}
       window.dispatchEvent(new Event('mobile-hisab-pending-payments-sync'));
       try{localStorage.setItem(shopStorageKey(LS_INVENTORY_KEY),JSON.stringify(inventory));localStorage.setItem(shopStorageKey(LS_EXPENSES_KEY),JSON.stringify(expenses));}catch(e){}
+      // Public listings are a separate, sanitized projection of opted-in inventory.
+      syncMarketplaceListingsToCloud().catch(function(err){console.warn('Marketplace listing sync pending',err);});
       if(versionAtSchedule > lastPushedVersion){
         lastPushedVersion = versionAtSchedule;
         try{ localStorage.setItem(shopStorageKey(LS_LAST_PUSHED_VERSION_KEY), String(lastPushedVersion)); }catch(e){}
@@ -13722,11 +13951,19 @@ function setAccEmailMode(mode){ // 'login' | 'signup'
     const rentFields=document.getElementById('acc-rent-fields');
     if(rentFields) rentFields.style.display=rentTypeField&&rentTypeField.value==='rented'?'block':'none';
   }
+  const accountTypeField=document.getElementById('acc-account-type');
+  const accountType=accountTypeField?accountTypeField.value:'shop';
+  const isShopSignup=isSignup&&accountType==='shop';
+  const shopFields=document.getElementById('accShopSignupFields');
+  const personalFields=document.getElementById('accPersonalSignupFields');
+  if(shopFields)shopFields.style.display=isShopSignup?'block':'none';
+  if(personalFields)personalFields.style.display=isSignup&&accountType==='user'?'block':'none';
   ['acc-shopname','acc-ownername','acc-shopphone','acc-shopaddress','acc-shopcity','acc-rent-type'].forEach(function(id){
-    const field=document.getElementById(id);if(field)field.required=isSignup;
+    const field=document.getElementById(id);if(field)field.required=isShopSignup;
   });
+  const personName=document.getElementById('acc-person-name');if(personName)personName.required=isSignup&&accountType==='user';
   const rentTypeField=document.getElementById('acc-rent-type');
-  const rentIsRequired=isSignup&&rentTypeField&&rentTypeField.value==='rented';
+  const rentIsRequired=isShopSignup&&rentTypeField&&rentTypeField.value==='rented';
   ['acc-rent-amount','acc-rent-day'].forEach(function(id){const field=document.getElementById(id);if(field)field.required=!!rentIsRequired;});
   document.getElementById('acc-password-confirm').required=isSignup;
   document.getElementById('accSignupOnlyFields').style.display = isSignup ? 'block' : 'none';
@@ -13736,13 +13973,15 @@ function setAccEmailMode(mode){ // 'login' | 'signup'
   document.getElementById('btnGoToSignupModeRow').style.display = isSignup ? 'none' : 'block';
   document.getElementById('btnGoToLoginModeRow').style.display = isSignup ? 'block' : 'none';
   document.getElementById('accForgotRow').style.display = isSignup ? 'none' : 'block';
-  document.getElementById('authWelcomeTitle').textContent = isSignup ? 'Create your shop account' : 'Welcome back';
-  document.getElementById('authWelcomeText').textContent = isSignup ? 'Shop details ke sath account banayein. Baad mein isi account se kisi bhi device par login kar sakte hain.' : 'Apne Mobile Hisab account mein login karein. Aap ka stock, sales aur settings devices par sync rahenge.';
+  document.getElementById('authWelcomeTitle').textContent = isSignup ? 'Create your account' : 'Welcome back';
+  document.getElementById('authWelcomeText').textContent = isSignup ? 'Shopkeeper ya Normal User account select karke registration complete karein.' : 'Apne account mein email aur password se login karein.';
   document.getElementById('authFormTitle').textContent = isSignup ? 'Create Account' : 'Login';
-  document.getElementById('authFormSubtitle').textContent = isSignup ? 'Shop profile aur login details enter karein' : 'Email aur password se continue karein';
+  document.getElementById('authFormSubtitle').textContent = isSignup ? 'Account details aur login information enter karein' : 'Email aur password se continue karein';
   document.getElementById('acc-password').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
   document.getElementById('accountErrorMsg').style.display = 'none';
   window.currentAuthFormMode = mode;
+  const typeSelect=document.getElementById('acc-account-type');
+  if(typeSelect) typeSelect.onchange=function(){ setAccEmailMode(window.currentAuthFormMode||'signup'); };
 }
 document.getElementById('btnGoToSignupMode').onclick = function(){ setAccEmailMode('signup'); };
 document.getElementById('btnGoToLoginMode').onclick = function(){ setAccEmailMode('login'); };
@@ -13796,45 +14035,66 @@ document.getElementById('acc-rent-type').addEventListener('change',function(){
 });
 document.getElementById('btnAccountSignup').onclick = function(){
   if(!firebaseReady()){ showAccountError('Sync abhi set up nahi hua (Firebase config missing).'); return; }
-  const email = document.getElementById('acc-email').value.trim();
-  const pass = document.getElementById('acc-password').value;
-  const confirmPass = document.getElementById('acc-password-confirm').value;
-  const shopName = document.getElementById('acc-shopname').value.trim();
-  const ownerName = document.getElementById('acc-ownername').value.trim();
-  const shopPhone = document.getElementById('acc-shopphone').value.trim();
-  const shopAddress = document.getElementById('acc-shopaddress').value.trim();
-  const shopCity = document.getElementById('acc-shopcity').value.trim();
-  const rentType = document.getElementById('acc-rent-type').value;
-  const monthlyRent = Math.max(0,Number(document.getElementById('acc-rent-amount').value)||0);
-  const rentDueDay = Math.min(31,Math.max(1,Number(document.getElementById('acc-rent-day').value)||1));
-  // Every signup field is mandatory. Rent amount/date are required only for rented shops.
-  if(!shopName){ showAccountError('Shop Name likhein.'); document.getElementById('acc-shopname').focus(); return; }
-  if(!ownerName){ showAccountError('Owner Name likhein.'); document.getElementById('acc-ownername').focus(); return; }
-  if(!shopPhone){ showAccountError('Shop Phone Number likhein.'); document.getElementById('acc-shopphone').focus(); return; }
-  if(!shopAddress){ showAccountError('Shop Address likhein.'); document.getElementById('acc-shopaddress').focus(); return; }
-  if(!shopCity){ showAccountError('City likhein.'); document.getElementById('acc-shopcity').focus(); return; }
-  if(rentType==='rented'&&monthlyRent<=0){showAccountError('Monthly rent ki sahi amount likhein.');document.getElementById('acc-rent-amount').focus();return;}
-  if(rentType==='rented'&&(!document.getElementById('acc-rent-day').value||Number(document.getElementById('acc-rent-day').value)<1||Number(document.getElementById('acc-rent-day').value)>31)){showAccountError('Rent ki date 1 se 31 ke darmiyan likhein.');document.getElementById('acc-rent-day').focus();return;}
-  if(!email || !pass){ showAccountError('Email aur password dono likhein.'); return; }
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showAccountError('Email sahi format mein likhein.');document.getElementById('acc-email').focus();return;}
-  if(pass.length < 6){ showAccountError('Password kam se kam 6 characters ka ho.'); return; }
-  if(!confirmPass){ showAccountError('Confirm Password dobara likhein.'); document.getElementById('acc-password-confirm').focus(); return; }
-  if(pass !== confirmPass){ showAccountError('Confirm Password match nahi karta.'); return; }
-  fbAuth.createUserWithEmailAndPassword(email, pass)
-    .then(function(){
-      shopProfile = {shopName:shopName, ownerName:ownerName, shopPhone:shopPhone, shopAddress:shopAddress, shopCity:shopCity, rentType:rentType, monthlyRent:rentType==='rented'?monthlyRent:0, rentDueDay:rentDueDay, rentReminderEnabled:true, rentPaidMonths:[]};
-      try{ localStorage.setItem(shopStorageKey(LS_SHOP_PROFILE_KEY), JSON.stringify(shopProfile)); }catch(e){}
-      const u=fbAuth.currentUser; if(!u) return;
-      const payload={role:'shop',shopId:u.uid,accessStatus:'active',accessReason:'',email:u.email||email,shopName:shopName,ownerName:ownerName,shopPhone:shopPhone,shopAddress:shopAddress,shopCity:shopCity,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const accountType=(document.getElementById('acc-account-type')||{}).value||'shop';
+  const email=document.getElementById('acc-email').value.trim();
+  const pass=document.getElementById('acc-password').value;
+  const confirmPass=document.getElementById('acc-password-confirm').value;
+  if(accountType==='shop'){
+    const shopName=document.getElementById('acc-shopname').value.trim();
+    const ownerName=document.getElementById('acc-ownername').value.trim();
+    const shopPhone=document.getElementById('acc-shopphone').value.trim();
+    const shopAddress=document.getElementById('acc-shopaddress').value.trim();
+    const shopCity=document.getElementById('acc-shopcity').value.trim();
+    const rentType=document.getElementById('acc-rent-type').value;
+    const monthlyRent=Math.max(0,Number(document.getElementById('acc-rent-amount').value)||0);
+    const rentDueDay=Math.min(31,Math.max(1,Number(document.getElementById('acc-rent-day').value)||1));
+    if(!shopName){showAccountError('Shop Name likhein.');document.getElementById('acc-shopname').focus();return;}
+    if(!ownerName){showAccountError('Owner Name likhein.');document.getElementById('acc-ownername').focus();return;}
+    if(!shopPhone){showAccountError('Shop Phone Number likhein.');document.getElementById('acc-shopphone').focus();return;}
+    if(!shopAddress){showAccountError('Shop Address likhein.');document.getElementById('acc-shopaddress').focus();return;}
+    if(!shopCity){showAccountError('City likhein.');document.getElementById('acc-shopcity').focus();return;}
+    if(rentType==='rented'&&monthlyRent<=0){showAccountError('Monthly rent ki sahi amount likhein.');document.getElementById('acc-rent-amount').focus();return;}
+    if(rentType==='rented'&&(!document.getElementById('acc-rent-day').value||Number(document.getElementById('acc-rent-day').value)<1||Number(document.getElementById('acc-rent-day').value)>31)){showAccountError('Rent ki date 1 se 31 ke darmiyan likhein.');document.getElementById('acc-rent-day').focus();return;}
+  }else{
+    const personName=document.getElementById('acc-person-name').value.trim();
+    if(!personName){showAccountError('Apna naam likhein.');document.getElementById('acc-person-name').focus();return;}
+  }
+  if(!email||!pass){showAccountError('Email aur password dono likhein.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAccountError('Email sahi format mein likhein.');document.getElementById('acc-email').focus();return;}
+  if(pass.length<6){showAccountError('Password kam se kam 6 characters ka ho.');return;}
+  if(!confirmPass){showAccountError('Confirm Password dobara likhein.');document.getElementById('acc-password-confirm').focus();return;}
+  if(pass!==confirmPass){showAccountError('Confirm Password match nahi karta.');return;}
+  fbAuth.createUserWithEmailAndPassword(email,pass).then(function(){
+    const u=fbAuth.currentUser;if(!u)return;
+    if(accountType==='user'){
+      const profile={displayName:document.getElementById('acc-person-name').value.trim(),phone:document.getElementById('acc-person-phone').value.trim(),city:document.getElementById('acc-person-city').value.trim()};
+      const payload={role:'user',userId:u.uid,accessStatus:'active',accessReason:'',email:u.email||email,displayName:profile.displayName,phone:profile.phone,city:profile.city,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
       return fbDb.collection('users').doc(u.uid).set(payload,{merge:true}).then(function(){
-        userRole='shop'; userShopId=u.uid; userAccessStatus='active'; userAccessReason='';
-        setAuthGateView('unlocked');
-        if(!cloudUnsub) startCloudSync(u.uid);
-        showToast('✓ Account ban gaya — Mobile Hisab use karein.');
+        userRole='user';userShopId=null;userAccessStatus='active';userAccessReason='';userPersonalName=profile.displayName;
+        setAuthGateView('personal');
+        showToast('✓ Personal account ban gaya.');
       });
-    })
-    .catch(function(err){ showAccountError(friendlyAuthError(err)); });
+    }
+    const shopName=document.getElementById('acc-shopname').value.trim();
+    const ownerName=document.getElementById('acc-ownername').value.trim();
+    const shopPhone=document.getElementById('acc-shopphone').value.trim();
+    const shopAddress=document.getElementById('acc-shopaddress').value.trim();
+    const shopCity=document.getElementById('acc-shopcity').value.trim();
+    const rentType=document.getElementById('acc-rent-type').value;
+    const monthlyRent=Math.max(0,Number(document.getElementById('acc-rent-amount').value)||0);
+    const rentDueDay=Math.min(31,Math.max(1,Number(document.getElementById('acc-rent-day').value)||1));
+    shopProfile={shopName:shopName,ownerName:ownerName,shopPhone:shopPhone,shopAddress:shopAddress,shopCity:shopCity,rentType:rentType,monthlyRent:rentType==='rented'?monthlyRent:0,rentDueDay:rentDueDay,rentReminderEnabled:true,rentPaidMonths:[]};
+    try{localStorage.setItem(shopStorageKey(LS_SHOP_PROFILE_KEY),JSON.stringify(shopProfile));}catch(e){}
+    const payload={role:'shop',shopId:u.uid,accessStatus:'active',accessReason:'',email:u.email||email,shopName:shopName,ownerName:ownerName,shopPhone:shopPhone,shopAddress:shopAddress,shopCity:shopCity,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    return fbDb.collection('users').doc(u.uid).set(payload,{merge:true}).then(function(){
+      userRole='shop';userShopId=u.uid;userAccessStatus='active';userAccessReason='';
+      activateShopStorage(u.uid);setAuthGateView('unlocked');
+      if(!cloudUnsub)startCloudSync(u.uid);
+      showToast('✓ Account ban gaya — Mobile Hisab use karein.');
+    });
+  }).catch(function(err){showAccountError(friendlyAuthError(err));});
 };
+
 document.getElementById('btnAccountForgotPassword').onclick = function(){
   if(!firebaseReady()){ showAccountError('Sync abhi set up nahi hua (Firebase config missing).'); return; }
   document.getElementById('accountErrorMsg').style.display = 'none';
@@ -13856,6 +14116,7 @@ document.getElementById('btnAccountLogout').onclick = function(){
     showAccountError(friendlyAuthError(err));
   });
 };
+if(document.getElementById('btnPersonalLogout')) document.getElementById('btnPersonalLogout').onclick=function(){ if(fbAuth) fbAuth.signOut(); };
 if(document.getElementById('btnAccessLogout')) document.getElementById('btnAccessLogout').onclick=function(){
   try{
     localStorage.removeItem(LS_WAS_LOGGED_IN_KEY);
@@ -15167,6 +15428,53 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   setTimeout(watchStorage,800);
 })();
 </script>
+<script id="phase2PersonalNavigationLogic">
+(function(){
+  function initPersonalNavigation(){
+    var root=document.getElementById('personalAccountHome');
+    if(!root || root.dataset.phase2Ready==='1') return;
+    root.dataset.phase2Ready='1';
+    function showScreen(tab){
+      root.querySelectorAll('[data-personal-screen]').forEach(function(el){
+        el.style.display=el.getAttribute('data-personal-screen')===tab?'block':'none';
+      });
+      root.querySelectorAll('[data-personal-tab]').forEach(function(btn){
+        btn.classList.toggle('is-active',btn.getAttribute('data-personal-tab')===tab);
+      });
+      if(tab==='account'){
+        var name=document.getElementById('personalAccountName');
+        if(name) name.textContent=(typeof userPersonalName!=='undefined' && userPersonalName) || (typeof fbUser!=='undefined' && fbUser && fbUser.displayName) || 'Personal account';
+      }
+      var host=document.getElementById('personalScreenHost');
+      if(host) host.scrollTop=0;
+    }
+    root.querySelectorAll('[data-personal-tab]').forEach(function(btn){
+      btn.addEventListener('click',function(){showScreen(btn.getAttribute('data-personal-tab'));});
+    });
+    var accountBtn=document.getElementById('personalHeaderAccount');
+    if(accountBtn) accountBtn.addEventListener('click',function(){showScreen('account');});
+    function applySearch(){
+      var input=document.getElementById('marketSearchInput');
+      var status=document.getElementById('marketSearchStatus');
+      if(status) status.textContent=input && input.value.trim() ? 'Search ready: '+input.value.trim()+' — listings connect hone ke baad results yahan aayenge.' : 'Brand ya model likh kar search karein.';
+    }
+    var searchBtn=document.getElementById('marketSearchButton');
+    if(searchBtn) searchBtn.addEventListener('click',applySearch);
+    var searchInput=document.getElementById('marketSearchInput');
+    if(searchInput) searchInput.addEventListener('keydown',function(e){if(e.key==='Enter') applySearch();});
+    root.querySelectorAll('.market-category-chip').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var input=document.getElementById('marketSearchInput');
+        if(input) input.value=btn.getAttribute('data-query')||'';
+        applySearch();
+      });
+    });
+    showScreen('home');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initPersonalNavigation);
+  else initPersonalNavigation();
+})();
+</script>
 </body>
 </html>
 
@@ -16002,10 +16310,11 @@ html body .sheet table th{background:#f4f5f8!important;color:#555b69!important;}
   /* forms & small pages */
   html body :is(#overlay,#sellOverlay,#rateAddOverlay,#shopSetupOverlay,#appLockSetupOverlay,#cropOverlay,#imeiScanOverlay)>.sheet{width:min(680px,100%)!important;}
   html body :is(#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#expensesOverlay,#customerTimeAnalyticsOverlay)>.sheet{width:min(780px,100%)!important;}
-  html body :is(#settingsOverlay)>.settings-shell{width:min(780px,100%)!important;}
+  html body :is(#settingsOverlay)>.settings-shell{width:min(780px,100%)!important;max-height:calc((100vh - 60px) / 1.14)!important;}
+  html body.mh-demo-active #settingsOverlay>.settings-shell{max-height:calc((100vh - 100px) / 1.14)!important;}
   html body #overlay>.sheet,html body #expensesOverlay>.sheet,html body #sellOverlay>.sheet{min-height:min(560px,100%)!important;}
   html body .sheet-handle{display:none!important;}
-  html body .menu-safe-close,html body .safe-page-close{display:none!important;}
+  html body .menu-safe-close{display:none!important;}
   /* bottom action bars stay inside the card */
   html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet .sheet-actions{position:sticky;bottom:-24px;background:#fff;padding:12px 0 6px;}
 }
@@ -16037,6 +16346,40 @@ html body .auth-primary,html body .auth-card .btn-primary{height:54px;border-rad
   html body #accountOverlay #accountLoggedOutView .auth-brand h2{font-size:clamp(34px,3.4vw,46px)!important;line-height:1.05!important;font-weight:900!important;letter-spacing:-.045em!important;margin:0 0 12px!important;color:#14161c!important;text-align:left!important;}
   html body #accountOverlay #accountLoggedOutView .auth-brand p{font-size:16px!important;line-height:1.6!important;color:#6a6f7c!important;max-width:440px;text-align:left!important;white-space:pre-line;}
   html body #accountOverlay #accountLoggedOutView .auth-card{grid-column:2;grid-row:1/span 2;margin:0!important;border:0!important;border-left:1px solid #eceef2!important;border-radius:0!important;box-shadow:none!important;padding:34px 38px!important;max-height:min(760px,calc(100vh - 64px));overflow-y:auto;}
+}
+</style>
+
+<style id="lelo-pages-match-3">
+/* ===== inner content of every page: lelomobile type scale, inputs, chips, buttons, cards ===== */
+@media(min-width:1000px){
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet,html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.settings-shell{zoom:1.14;}
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet{max-height:calc((100vh - 60px) / 1.14)!important;}
+  html body.mh-demo-active :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet{max-height:calc((100vh - 100px) / 1.14)!important;}
+  html body :is(#overlay#overlay,#sellOverlay#sellOverlay)>.sheet{max-width:600px!important;}
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet .safe-page-close,html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.settings-shell .settings-close-x{position:sticky!important;top:0;float:right;margin:-6px -8px 0 0;z-index:30;width:40px;height:40px;border-radius:14px!important;background:#fff!important;border:1px solid #eceef2!important;box-shadow:none!important;color:#14161c!important;}
+}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(h2,.sheet-head h3){font-size:26px!important;line-height:1.15!important;font-weight:900!important;letter-spacing:-.04em!important;color:#14161c!important;margin:2px 0 8px!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) h3{font-weight:800!important;letter-spacing:-.02em;color:#14161c!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.settings-note,.card-sub,.hint){color:#6a6f7c!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.field label,label){font-size:13px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;color:#3a4150!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-height:50px;border-radius:16px!important;border:1px solid #e3e6ec!important;background:#fff!important;font-size:15px!important;padding:0 16px;box-shadow:none!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) textarea{padding:12px 16px;min-height:96px;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(input,select,textarea):focus{border-color:#e3182a!important;box-shadow:0 0 0 4px rgba(227,24,42,.12)!important;outline:none!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.chip,.chip-opt){min-height:42px;border-radius:999px!important;font-size:14.5px!important;font-weight:700!important;padding:0 18px;border:1px solid #e3e6ec!important;background:#fff!important;color:#3a4150!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.chip.active,.chip-opt.active,.chip-opt.selected){background:#e3182a!important;border-color:#e3182a!important;color:#fff!important;box-shadow:0 10px 22px rgba(227,24,42,.28)!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.btn-primary,.btn-save,.auth-primary){min-height:54px;border-radius:18px!important;background:#e3182a!important;color:#fff!important;border:0!important;font-size:16px!important;font-weight:800!important;box-shadow:0 14px 28px rgba(227,24,42,.28)!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.btn-secondary,.btn-cancel){min-height:54px;border-radius:18px!important;background:#fff!important;color:#14161c!important;border:1px solid #e3e6ec!important;font-size:16px!important;font-weight:800!important;box-shadow:none!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.settings-card,.settings-category,.settings-section,.card,.cost-summary,.stat,.piece-row){border:1px solid #eceef2!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.settings-category){padding:16px 18px!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) .settings-note{font-size:13px!important;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) table{border-radius:16px;overflow:hidden;}
+html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay) :is(.sold-details summary){color:#e3182a!important;}
+</style>
+
+<style id="lelo-pages-match-4">
+@media(min-width:1000px){
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet .sheet-actions.sheet-actions.sheet-actions{position:sticky!important;inset:auto 0 -24px 0!important;left:auto!important;right:auto!important;bottom:-24px!important;width:auto!important;max-width:none!important;transform:none!important;margin:14px 0 0!important;padding:12px 0 6px!important;background:#fff!important;border:0!important;box-shadow:none!important;z-index:25;display:flex;gap:10px;height:auto!important;}
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet .sheet-actions>*{flex:1;}
 }
 </style>
 <script id="lelo-desktop-inject">
