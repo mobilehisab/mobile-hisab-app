@@ -9769,62 +9769,8 @@ document.getElementById('btnReportsPdf').onclick = function(){
     '<tr><td>Total expenses</td><td style="text-align:right;">-'+fmt(expensesTotal)+'</td></tr>'+
     '<tr class="net"><td>Net profit</td><td style="text-align:right;">'+fmt(netProfit)+'</td></tr>'+
     '</table>'+
-    '<script id="phase9ShopMarketplaceManager">
-(function(){
-  'use strict';
-  var panel=document.getElementById('shopMarketplaceManager');
-  if(!panel || panel.dataset.ready==='1') return;
-  panel.dataset.ready='1';
-  var menuBtn=document.getElementById('btnOpenShopMarketplace');
-  var menu=document.getElementById('menuDropdown');
-  var host=document.getElementById('shopMarketplaceItems');
-  var summary=document.getElementById('shopMarketplaceSummary');
-  var search=document.getElementById('shopMarketplaceSearch');
-  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function available(e){return e && !e.sold && !(typeof isReturnedSale==='function' && isReturnedSale(e)) && Number(e.quantity||0)>0;}
-  function rows(){return (typeof inventory!=='undefined' && Array.isArray(inventory))?inventory.filter(function(e){return e && e.id;}):[];}
-  function render(){
-    var all=rows(), q=(search&&search.value||'').trim().toLowerCase();
-    var published=all.filter(function(e){return !!e.marketplaceEnabled && available(e);}).length;
-    var eligible=all.filter(available).length;
-    if(summary) summary.innerHTML='<strong>'+published+'</strong> published · <strong>'+eligible+'</strong> available in stock · <strong>'+all.length+'</strong> total inventory';
-    var filtered=all.filter(function(e){return !q || (String(e.brand||'')+' '+String(e.model||'')).toLowerCase().indexOf(q)!==-1;});
-    if(!host)return;
-    if(!filtered.length){host.innerHTML='<div style="padding:18px;border:1px dashed var(--border,#666);border-radius:12px;opacity:.75;">Koi inventory item nahi mila.</div>';return;}
-    host.innerHTML=filtered.map(function(e){
-      var on=!!e.marketplaceEnabled && available(e), ok=available(e);
-      var price=e.range||e.sellPrice||e.priceRange||'';
-      return '<article style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border,#555);border-radius:13px;background:var(--card,#222);">'+
-        '<div style="min-width:0;flex:1;"><div style="font-weight:800;overflow-wrap:anywhere;">'+esc((e.brand||'')+' '+(e.model||''))+'</div><div style="font-size:11px;opacity:.7;margin-top:4px;">'+esc(e.ram||'')+(e.storage?' · '+esc(e.storage):'')+' · Qty '+esc(e.quantity||0)+(price?' · '+esc(price):'')+'</div><div style="font-size:11px;margin-top:5px;color:'+(on?'#16a34a':'inherit')+';">'+(on?'● Public listing ON':(!ok?'Unavailable — cannot publish':'Not published'))+'</div></div>'+
-        '<button type="button" data-shop-market-toggle="'+esc(e.id)+'" '+(!ok&&!on?'disabled':'')+' style="flex-shrink:0;border:0;border-radius:9px;padding:9px 11px;font-weight:800;background:'+(on?'#555':'var(--accent,#f59e0b)')+';color:'+(on?'#fff':'#171717')+';opacity:'+(!ok&&!on?'.45':'1')+';">'+(on?'Unpublish':'Publish')+'</button></article>';
-    }).join('');
-  }
-  function open(){
-    if(typeof userRole==='undefined' || userRole!=='shop' || (typeof isAdminShopView==='function' && isAdminShopView())){if(typeof showToast==='function')showToast('Marketplace management sirf shop owner account mein available hai.');return;}
-    if(menu)menu.classList.add('hidden');
-    panel.style.display='block';document.body.style.overflow='hidden';render();
-  }
-  function close(){panel.style.display='none';document.body.style.overflow='';}
-  if(menuBtn)menuBtn.addEventListener('click',open);
-  var back=document.getElementById('shopMarketplaceBack');if(back)back.addEventListener('click',close);
-  var refresh=document.getElementById('shopMarketplaceRefresh');if(refresh)refresh.addEventListener('click',function(){if(typeof syncMarketplaceListingsToCloud==='function')syncMarketplaceListingsToCloud().catch(function(){});render();});
-  if(search)search.addEventListener('input',render);
-  if(host)host.addEventListener('click',async function(ev){
-    var btn=ev.target.closest('[data-shop-market-toggle]');if(!btn)return;
-    var id=btn.getAttribute('data-shop-market-toggle');btn.disabled=true;
-    try{await toggleMarketplaceDraft(id);render();}
-    catch(err){if(typeof showToast==='function')showToast('Marketplace update nahi ho saka.');}
-    finally{btn.disabled=false;}
-  });
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape' && panel.style.display==='block')close();});
-  var divider=document.getElementById('marketplaceMenuDivider'),section=document.getElementById('marketplaceMenuSection');
-  function visibility(){/* Keep the entry visible; access is enforced again when opened, after auth state resolves. */[menuBtn,divider,section].forEach(function(el){if(el)el.style.display='';});}
-  visibility();
-  var oldRefresh=window.refreshShopMarketplaceManager;
-  window.refreshShopMarketplaceManager=function(){visibility();render();if(oldRefresh)oldRefresh();};
-})();
-</script>
-</body></html>';
+
+    '</body></html>';
   const w = window.open('', '_blank');
   if(!w){ alert('Popup block ho gaya — browser settings mein popups allow karein aur dobara koshish karein.'); return; }
   w.document.open();
@@ -13836,11 +13782,24 @@ function showMobileCloudStartupGate(){
   const gate=document.getElementById('mobileCloudStartupGate');
   if(!gate || window.matchMedia('(min-width: 768px)').matches || !navigator.onLine) return;
   gate.classList.add('active');
-  // Keep the gate visible until an authoritative server snapshot is applied.
-  // A timeout here would reveal cached data and cause a visible old-to-new flash.
+  // Safety fallback: never leave a mobile user trapped forever if Firestore
+  // cannot deliver its server snapshot. The local saved data remains intact;
+  // the normal listener continues and will apply fresh data if it reconnects.
+  clearTimeout(mobileCloudGateTimer);
+  mobileCloudGateTimer=setTimeout(function(){
+    const currentGate=document.getElementById('mobileCloudStartupGate');
+    if(currentGate && currentGate.classList.contains('active')){
+      currentGate.classList.remove('active');
+      const status=document.getElementById('accountStatusLine');
+      if(status){status.textContent='Server se latest data nahi mil saka — phone mein saved data dikhaya ja raha hai. Internet milte hi sync dobara hoga.';status.style.display='block';}
+      console.warn('Startup gate fallback: showing locally saved app while Firestore listener continues.');
+    }
+    mobileCloudGateTimer=null;
+  },15000);
 }
 let mobileCloudAdExtraTimer=null;
 function hideMobileCloudStartupGate(){
+  clearTimeout(mobileCloudGateTimer);mobileCloudGateTimer=null;
   const gate=document.getElementById('mobileCloudStartupGate');
   if(!gate){clearTimeout(mobileCloudAdExtraTimer);mobileCloudAdExtraTimer=null;return;}
   // Offline/error exits must never be held open by an advertisement.
@@ -15628,6 +15587,63 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 })();
 </script>
 
+
+<script id="phase9ShopMarketplaceManager">
+(function(){
+  'use strict';
+  var panel=document.getElementById('shopMarketplaceManager');
+  if(!panel || panel.dataset.ready==='1') return;
+  panel.dataset.ready='1';
+  var menuBtn=document.getElementById('btnOpenShopMarketplace');
+  var menu=document.getElementById('menuDropdown');
+  var host=document.getElementById('shopMarketplaceItems');
+  var summary=document.getElementById('shopMarketplaceSummary');
+  var search=document.getElementById('shopMarketplaceSearch');
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function available(e){return e && !e.sold && !(typeof isReturnedSale==='function' && isReturnedSale(e)) && Number(e.quantity||0)>0;}
+  function rows(){return (typeof inventory!=='undefined' && Array.isArray(inventory))?inventory.filter(function(e){return e && e.id;}):[];}
+  function render(){
+    var all=rows(), q=(search&&search.value||'').trim().toLowerCase();
+    var published=all.filter(function(e){return !!e.marketplaceEnabled && available(e);}).length;
+    var eligible=all.filter(available).length;
+    if(summary) summary.innerHTML='<strong>'+published+'</strong> published · <strong>'+eligible+'</strong> available in stock · <strong>'+all.length+'</strong> total inventory';
+    var filtered=all.filter(function(e){return !q || (String(e.brand||'')+' '+String(e.model||'')).toLowerCase().indexOf(q)!==-1;});
+    if(!host)return;
+    if(!filtered.length){host.innerHTML='<div style="padding:18px;border:1px dashed var(--border,#666);border-radius:12px;opacity:.75;">Koi inventory item nahi mila.</div>';return;}
+    host.innerHTML=filtered.map(function(e){
+      var on=!!e.marketplaceEnabled && available(e), ok=available(e);
+      var price=e.range||e.sellPrice||e.priceRange||'';
+      return '<article style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border,#555);border-radius:13px;background:var(--card,#222);">'+
+        '<div style="min-width:0;flex:1;"><div style="font-weight:800;overflow-wrap:anywhere;">'+esc((e.brand||'')+' '+(e.model||''))+'</div><div style="font-size:11px;opacity:.7;margin-top:4px;">'+esc(e.ram||'')+(e.storage?' · '+esc(e.storage):'')+' · Qty '+esc(e.quantity||0)+(price?' · '+esc(price):'')+'</div><div style="font-size:11px;margin-top:5px;color:'+(on?'#16a34a':'inherit')+';">'+(on?'● Public listing ON':(!ok?'Unavailable — cannot publish':'Not published'))+'</div></div>'+
+        '<button type="button" data-shop-market-toggle="'+esc(e.id)+'" '+(!ok&&!on?'disabled':'')+' style="flex-shrink:0;border:0;border-radius:9px;padding:9px 11px;font-weight:800;background:'+(on?'#555':'var(--accent,#f59e0b)')+';color:'+(on?'#fff':'#171717')+';opacity:'+(!ok&&!on?'.45':'1')+';">'+(on?'Unpublish':'Publish')+'</button></article>';
+    }).join('');
+  }
+  function open(){
+    if(typeof userRole==='undefined' || userRole!=='shop' || (typeof isAdminShopView==='function' && isAdminShopView())){if(typeof showToast==='function')showToast('Marketplace management sirf shop owner account mein available hai.');return;}
+    if(menu)menu.classList.add('hidden');
+    panel.style.display='block';document.body.style.overflow='hidden';render();
+  }
+  function close(){panel.style.display='none';document.body.style.overflow='';}
+  if(menuBtn)menuBtn.addEventListener('click',open);
+  var back=document.getElementById('shopMarketplaceBack');if(back)back.addEventListener('click',close);
+  var refresh=document.getElementById('shopMarketplaceRefresh');if(refresh)refresh.addEventListener('click',function(){if(typeof syncMarketplaceListingsToCloud==='function')syncMarketplaceListingsToCloud().catch(function(){});render();});
+  if(search)search.addEventListener('input',render);
+  if(host)host.addEventListener('click',async function(ev){
+    var btn=ev.target.closest('[data-shop-market-toggle]');if(!btn)return;
+    var id=btn.getAttribute('data-shop-market-toggle');btn.disabled=true;
+    try{await toggleMarketplaceDraft(id);render();}
+    catch(err){if(typeof showToast==='function')showToast('Marketplace update nahi ho saka.');}
+    finally{btn.disabled=false;}
+  });
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape' && panel.style.display==='block')close();});
+  var divider=document.getElementById('marketplaceMenuDivider'),section=document.getElementById('marketplaceMenuSection');
+  function visibility(){/* Keep the entry visible; access is enforced again when opened, after auth state resolves. */[menuBtn,divider,section].forEach(function(el){if(el)el.style.display='';});}
+  visibility();
+  var oldRefresh=window.refreshShopMarketplaceManager;
+  window.refreshShopMarketplaceManager=function(){visibility();render();if(oldRefresh)oldRefresh();};
+})();
+
+</script>
 </body>
 </html>
 
