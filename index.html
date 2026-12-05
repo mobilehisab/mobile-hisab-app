@@ -2495,6 +2495,9 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
         <button class="menu-item" id="btnActivityHistory"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke-width="1.8"/><path d="M12 7v5l3 2M4 6l2-2M20 6l-2-2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-item-text">Activity History</span></button>
         <button class="menu-item" id="btnRecycleBin"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v6M14 11v6"/></svg></span><span class="menu-item-text">Recycle Bin / Deleted Items</span></button>
 
+        <div class="menu-divider" id="marketplaceMenuDivider"></div>
+        <div class="menu-section-label" id="marketplaceMenuSection">Marketplace</div>
+        <button class="menu-item" id="btnOpenShopMarketplace" type="button"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5M5 9.5V20h14V9.5M3 9.5c0 1.5 1 2.5 2.5 2.5S8 11 8 9.5c0 1.5 1 2.5 2.5 2.5S13 11 13 9.5c0 1.5 1 2.5 2.5 2.5S18 11 18 9.5c0 1.5 1 2.5 2.5 2.5S23 11 23 9.5"/></svg></span><span class="menu-item-text">Marketplace — Manage Listings</span></button>
         <div class="menu-divider"></div>
         <div class="menu-section-label">App</div>
         <button class="menu-item" id="btnShareMobileHisab"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12l8-5M8 12l8 5"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6.5" r="2.2"/><circle cx="18" cy="17.5" r="2.2"/></svg></span><span class="menu-item-text">Share Mobile Hisab</span></button>
@@ -3315,11 +3318,15 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
             <button type="button" class="market-category-chip" data-query="Google Pixel">Google Pixel</button>
             <button type="button" class="market-category-chip" data-query="Infinix">Infinix</button>
           </div>
-          <div style="margin-top:19px;padding:18px;border:1px dashed var(--border,#666);border-radius:15px;background:var(--card,#222);">
-            <div style="font-weight:800;font-size:16px;">Listings yahan nazar aayengi</div>
-            <p style="opacity:.72;font-size:13px;line-height:1.55;margin:7px 0 0;">Marketplace ka interface tayyar hai. Public listings connect hone ke baad available mobiles yahan show honge.</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:17px;gap:10px;">
+            <div style="font-weight:850;font-size:16px;">Available mobiles</div>
+            <button type="button" id="marketRefreshButton" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:8px 11px;font-weight:700;">↻ Refresh</button>
           </div>
-          <div id="marketSearchStatus" aria-live="polite" style="font-size:12px;opacity:.7;margin-top:10px;"></div>
+          <div id="marketSearchStatus" aria-live="polite" style="font-size:12px;opacity:.72;margin:9px 0 12px;">Marketplace load ho raha hai…</div>
+          <div id="marketplaceListingsFeed" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;">
+            <div class="market-feed-message">Marketplace listings load ho rahi hain…</div>
+          </div>
+          <div style="font-size:11px;opacity:.6;margin-top:12px;line-height:1.5;">Listings shopkeepers ke shared stock se aati hain. Personal/private inventory details yahan show nahi hotin.</div>
         </section>
         <section class="personal-screen" data-personal-screen="community" style="display:none;">
           <div style="font-size:23px;font-weight:850;">Community</div>
@@ -3355,6 +3362,20 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
   </div>
 </div>
 
+<div id="shopMarketplaceManager" style="display:none;position:fixed;inset:0;z-index:12050;background:var(--bg,#111);color:var(--text,#fff);overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));">
+  <div style="max-width:760px;margin:0 auto;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <button type="button" id="shopMarketplaceBack" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 12px;font-size:18px;">←</button>
+      <div style="min-width:0;flex:1;"><div style="font-size:22px;font-weight:850;">Marketplace</div><div style="font-size:12px;opacity:.7;">Apni shop ki public mobile listings manage karein</div></div>
+      <button type="button" id="shopMarketplaceRefresh" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 11px;">↻</button>
+    </div>
+    <div id="shopMarketplaceSummary" style="padding:13px;border:1px solid var(--border,#555);border-radius:13px;background:var(--card,#222);font-size:13px;margin-bottom:14px;">Listings load ho rahi hain…</div>
+    <div style="font-weight:800;margin:12px 0 9px;">Your inventory</div>
+    <input id="shopMarketplaceSearch" type="search" placeholder="Brand ya model search karein" style="box-sizing:border-box;width:100%;padding:12px;border-radius:11px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;margin-bottom:12px;">
+    <div id="shopMarketplaceItems" style="display:grid;gap:10px;"></div>
+    <div style="font-size:11px;opacity:.65;line-height:1.5;margin-top:15px;">Publish karne par sirf public-safe details share hoti hain. Buy price, profit, expenses, IMEI aur customer details private rehti hain. Photos abhi public listing mein upload nahi hotin.</div>
+  </div>
+</div>
 <div class="overlay hidden shop-setup-overlay" id="shopSetupOverlay">
   <div class="shop-setup-card">
     <div style="font-size:21px;font-weight:800;">Complete your shop profile</div>
@@ -9748,7 +9769,62 @@ document.getElementById('btnReportsPdf').onclick = function(){
     '<tr><td>Total expenses</td><td style="text-align:right;">-'+fmt(expensesTotal)+'</td></tr>'+
     '<tr class="net"><td>Net profit</td><td style="text-align:right;">'+fmt(netProfit)+'</td></tr>'+
     '</table>'+
-    '</body></html>';
+    '<script id="phase9ShopMarketplaceManager">
+(function(){
+  'use strict';
+  var panel=document.getElementById('shopMarketplaceManager');
+  if(!panel || panel.dataset.ready==='1') return;
+  panel.dataset.ready='1';
+  var menuBtn=document.getElementById('btnOpenShopMarketplace');
+  var menu=document.getElementById('menuDropdown');
+  var host=document.getElementById('shopMarketplaceItems');
+  var summary=document.getElementById('shopMarketplaceSummary');
+  var search=document.getElementById('shopMarketplaceSearch');
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function available(e){return e && !e.sold && !(typeof isReturnedSale==='function' && isReturnedSale(e)) && Number(e.quantity||0)>0;}
+  function rows(){return (typeof inventory!=='undefined' && Array.isArray(inventory))?inventory.filter(function(e){return e && e.id;}):[];}
+  function render(){
+    var all=rows(), q=(search&&search.value||'').trim().toLowerCase();
+    var published=all.filter(function(e){return !!e.marketplaceEnabled && available(e);}).length;
+    var eligible=all.filter(available).length;
+    if(summary) summary.innerHTML='<strong>'+published+'</strong> published · <strong>'+eligible+'</strong> available in stock · <strong>'+all.length+'</strong> total inventory';
+    var filtered=all.filter(function(e){return !q || (String(e.brand||'')+' '+String(e.model||'')).toLowerCase().indexOf(q)!==-1;});
+    if(!host)return;
+    if(!filtered.length){host.innerHTML='<div style="padding:18px;border:1px dashed var(--border,#666);border-radius:12px;opacity:.75;">Koi inventory item nahi mila.</div>';return;}
+    host.innerHTML=filtered.map(function(e){
+      var on=!!e.marketplaceEnabled && available(e), ok=available(e);
+      var price=e.range||e.sellPrice||e.priceRange||'';
+      return '<article style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border,#555);border-radius:13px;background:var(--card,#222);">'+
+        '<div style="min-width:0;flex:1;"><div style="font-weight:800;overflow-wrap:anywhere;">'+esc((e.brand||'')+' '+(e.model||''))+'</div><div style="font-size:11px;opacity:.7;margin-top:4px;">'+esc(e.ram||'')+(e.storage?' · '+esc(e.storage):'')+' · Qty '+esc(e.quantity||0)+(price?' · '+esc(price):'')+'</div><div style="font-size:11px;margin-top:5px;color:'+(on?'#16a34a':'inherit')+';">'+(on?'● Public listing ON':(!ok?'Unavailable — cannot publish':'Not published'))+'</div></div>'+
+        '<button type="button" data-shop-market-toggle="'+esc(e.id)+'" '+(!ok&&!on?'disabled':'')+' style="flex-shrink:0;border:0;border-radius:9px;padding:9px 11px;font-weight:800;background:'+(on?'#555':'var(--accent,#f59e0b)')+';color:'+(on?'#fff':'#171717')+';opacity:'+(!ok&&!on?'.45':'1')+';">'+(on?'Unpublish':'Publish')+'</button></article>';
+    }).join('');
+  }
+  function open(){
+    if(typeof userRole==='undefined' || userRole!=='shop' || (typeof isAdminShopView==='function' && isAdminShopView())){if(typeof showToast==='function')showToast('Marketplace management sirf shop owner account mein available hai.');return;}
+    if(menu)menu.classList.add('hidden');
+    panel.style.display='block';document.body.style.overflow='hidden';render();
+  }
+  function close(){panel.style.display='none';document.body.style.overflow='';}
+  if(menuBtn)menuBtn.addEventListener('click',open);
+  var back=document.getElementById('shopMarketplaceBack');if(back)back.addEventListener('click',close);
+  var refresh=document.getElementById('shopMarketplaceRefresh');if(refresh)refresh.addEventListener('click',function(){if(typeof syncMarketplaceListingsToCloud==='function')syncMarketplaceListingsToCloud().catch(function(){});render();});
+  if(search)search.addEventListener('input',render);
+  if(host)host.addEventListener('click',async function(ev){
+    var btn=ev.target.closest('[data-shop-market-toggle]');if(!btn)return;
+    var id=btn.getAttribute('data-shop-market-toggle');btn.disabled=true;
+    try{await toggleMarketplaceDraft(id);render();}
+    catch(err){if(typeof showToast==='function')showToast('Marketplace update nahi ho saka.');}
+    finally{btn.disabled=false;}
+  });
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape' && panel.style.display==='block')close();});
+  var divider=document.getElementById('marketplaceMenuDivider'),section=document.getElementById('marketplaceMenuSection');
+  function visibility(){/* Keep the entry visible; access is enforced again when opened, after auth state resolves. */[menuBtn,divider,section].forEach(function(el){if(el)el.style.display='';});}
+  visibility();
+  var oldRefresh=window.refreshShopMarketplaceManager;
+  window.refreshShopMarketplaceManager=function(){visibility();render();if(oldRefresh)oldRefresh();};
+})();
+</script>
+</body></html>';
   const w = window.open('', '_blank');
   if(!w){ alert('Popup block ho gaya — browser settings mein popups allow karein aur dobara koshish karein.'); return; }
   w.document.open();
@@ -12522,6 +12598,7 @@ function setAuthGateView(mode){ // 'checking' | 'locked' | 'unlocked'
   if(personalHome) personalHome.style.display=mode==='personal'?'block':'none';
   if(mode === 'personal'){
     setSessionSplash(false);
+    if(typeof window.startMarketplaceFeed==='function'){ window.startMarketplaceFeed(); }
     overlay.classList.add('hidden');
     if(appEl) appEl.style.visibility='hidden'; if(fab) fab.style.display='none';
     const nameEl=document.getElementById('personalAccountName');if(nameEl)nameEl.textContent=userPersonalName||(fbUser&&fbUser.displayName)||'Personal account';
@@ -15475,6 +15552,82 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   else initPersonalNavigation();
 })();
 </script>
+
+<style id="phase8MarketplaceFeedStyles">
+#personalAccountHome .market-feed-message{grid-column:1/-1;padding:18px;border:1px dashed var(--border,#666);border-radius:14px;background:var(--card,#222);opacity:.8;font-size:13px;line-height:1.5}
+#personalAccountHome .market-listing-card{min-width:0;border:1px solid var(--border,#555);border-radius:15px;overflow:hidden;background:var(--card,#222);box-shadow:0 2px 9px rgba(0,0,0,.08)}
+#personalAccountHome .market-listing-card .market-card-top{padding:14px 14px 10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#personalAccountHome .market-listing-card .market-card-title{font-size:16px;font-weight:850;line-height:1.3;overflow-wrap:anywhere}
+#personalAccountHome .market-listing-card .market-card-price{font-size:15px;font-weight:850;color:var(--accent,#f59e0b);white-space:nowrap}
+#personalAccountHome .market-listing-card .market-card-specs{padding:0 14px 12px;display:flex;flex-wrap:wrap;gap:6px}
+#personalAccountHome .market-listing-card .market-spec{font-size:11px;padding:5px 8px;border-radius:7px;background:rgba(127,127,127,.13);opacity:.9}
+#personalAccountHome .market-listing-card .market-card-footer{padding:10px 14px;border-top:1px solid var(--border,#555);display:flex;justify-content:space-between;gap:8px;font-size:11px;opacity:.75}
+#personalAccountHome .market-empty-state{grid-column:1/-1;text-align:center;padding:25px 16px;border:1px dashed var(--border,#666);border-radius:14px;opacity:.8}
+</style>
+<script id="phase8MarketplaceFeedLogic">
+(function(){
+  'use strict';
+  var unsubscribe=null, allListings=[], currentQuery='';
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function money(v){
+    var raw=String(v==null?'':v).trim();
+    if(!raw) return 'Price not provided';
+    // Price range is owner-entered text; show as text, never calculate from it.
+    return raw;
+  }
+  function setStatus(message){var el=document.getElementById('marketSearchStatus');if(el)el.textContent=message;}
+  function render(){
+    var host=document.getElementById('marketplaceListingsFeed');if(!host)return;
+    var q=currentQuery.toLowerCase();
+    var rows=allListings.filter(function(x){
+      var hay=[x.brand,x.model,x.ram,x.storage,x.condition,x.shopName,x.city].join(' ').toLowerCase();
+      return !q || hay.indexOf(q)!==-1;
+    });
+    rows.sort(function(a,b){return String(b.updatedAtClient||'').localeCompare(String(a.updatedAtClient||''));});
+    if(!rows.length){host.innerHTML='<div class="market-empty-state"><div style="font-size:27px;margin-bottom:7px">📱</div><div style="font-weight:800">'+(allListings.length?'Koi matching mobile nahi mili':'Abhi koi public mobile listing available nahi')+'</div><div style="font-size:12px;margin-top:6px">'+(allListings.length?'Search ya category filter change karein.':'Jab shopkeepers mobiles publish karenge, woh yahan nazar aayengi.')+'</div></div>';return;}
+    host.innerHTML=rows.map(function(x){
+      var title=[x.brand,x.model].filter(Boolean).join(' ');
+      var specs=[x.ram&&('RAM '+x.ram),x.storage&&x.storage,x.condition,x.batteryHealth&&('Battery '+x.batteryHealth),x.status].filter(Boolean);
+      return '<article class="market-listing-card"><div class="market-card-top"><div class="market-card-title">'+esc(title||'Mobile phone')+'</div><div class="market-card-price">'+esc(money(x.priceRange))+'</div></div><div class="market-card-specs">'+specs.map(function(t){return '<span class="market-spec">'+esc(t)+'</span>';}).join('')+'</div><div class="market-card-footer"><span>🏪 '+esc(x.shopName||'Mobile shop')+'</span><span>Available · '+esc(x.quantity||1)+' pcs</span></div></article>';
+    }).join('');
+  }
+  window.startMarketplaceFeed=function(force){
+    var host=document.getElementById('marketplaceListingsFeed');
+    if(!host)return;
+    if(!window.firebase || !window.firebase.firestore){setStatus('Firebase marketplace service available nahi.');host.innerHTML='<div class="market-feed-message">Marketplace service connect nahi hai.</div>';return;}
+    if(!window.fbDb){setStatus('Account connection ka intezar hai…');return;}
+    if(unsubscribe && !force){render();return;}
+    if(unsubscribe){unsubscribe();unsubscribe=null;}
+    host.innerHTML='<div class="market-feed-message">Public listings load ho rahi hain…</div>';
+    setStatus('Public marketplace se listings load ho rahi hain…');
+    try{
+      // Simple equality query avoids requiring a composite Firestore index.
+      unsubscribe=window.fbDb.collection('marketplaceListings').where('listingStatus','==','available').limit(100).onSnapshot(function(snapshot){
+        allListings=[];
+        snapshot.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;if(d.listingStatus==='available')allListings.push(d);});
+        render();
+        setStatus(allListings.length+' available listing(s)');
+      },function(err){
+        console.warn('Marketplace feed read failed',err);
+        setStatus('Listings load nahi ho sakin. Firestore Rules mein public read permission check karein.');
+        host.innerHTML='<div class="market-feed-message">Marketplace listings access nahi ho saka. Admin ko marketplaceListings ke public read rules verify karne honge.</div>';
+      });
+    }catch(err){console.error(err);setStatus('Marketplace load nahi ho saka.');host.innerHTML='<div class="market-feed-message">Marketplace load karte waqt error aaya.</div>';}
+  };
+  function bind(){
+    var root=document.getElementById('personalAccountHome');if(!root)return;
+    var input=document.getElementById('marketSearchInput');
+    function apply(){currentQuery=input?input.value.trim():'';render();setStatus(allListings.length+' listing(s) · '+(currentQuery?'Search: '+currentQuery:'All available mobiles'));}
+    var search=document.getElementById('marketSearchButton');if(search)search.addEventListener('click',apply);
+    if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
+    root.querySelectorAll('.market-category-chip').forEach(function(btn){btn.addEventListener('click',function(){if(input)input.value=btn.getAttribute('data-query')||'';apply();});});
+    var refresh=document.getElementById('marketRefreshButton');if(refresh)refresh.addEventListener('click',function(){window.startMarketplaceFeed(true);});
+    root.querySelectorAll('[data-personal-tab="home"]').forEach(function(btn){btn.addEventListener('click',function(){window.startMarketplaceFeed();});});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+})();
+</script>
+
 </body>
 </html>
 
