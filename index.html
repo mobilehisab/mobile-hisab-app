@@ -3825,6 +3825,10 @@ function closeOverlayFromSafeButton(id){
     if(top===id){ requestOverlayClose(); return; }
   }
   el.classList.add('hidden');
+  if(id==='overlay'){
+    entryFormOpen=false;
+    entryConfigRefreshPending=false;
+  }
   if(id==='sellOverlay') sellingId=null;
   if(id==='imeiScanOverlay' && typeof stopImeiScan==='function') stopImeiScan();
   if(typeof syncMenuOpenState==='function') syncMenuOpenState();
@@ -3967,6 +3971,9 @@ const OVERLAY_IDS = ['overlay','sellOverlay','udharOverlay','cropOverlay','imeiS
 let overlayHistoryStack = [];
 
 function pushOverlayHistory(id){
+  // A visible sheet must have exactly one history entry. Re-opening the same
+  // sheet while it is already active must not create another Back/Cross layer.
+  if(overlayHistoryStack.length && overlayHistoryStack[overlayHistoryStack.length-1]===id) return;
   overlayHistoryStack.push(id);
   try{ history.pushState({mlOverlay:id}, '', location.href); }catch(e){}
 }
@@ -3988,6 +3995,10 @@ window.addEventListener('popstate', function(){
     const id = overlayHistoryStack.pop();
     const el = document.getElementById(id);
     if(el) el.classList.add('hidden');
+    if(id==='overlay'){
+      entryFormOpen=false;
+      entryConfigRefreshPending=false;
+    }
     if(id==='sellOverlay') sellingId = null;
     if(id==='cropOverlay'){
       document.getElementById('cropImg').src = '';
@@ -8136,12 +8147,15 @@ function initDateTimeModes(){
 }
 initDateTimeModes();
 function openAdd(){
+  const existingEntryOverlay=document.getElementById('overlay');
+  // Do not reset or stack another entry session when the sheet is already open.
+  if(existingEntryOverlay && !existingEntryOverlay.classList.contains('hidden')) return;
   // Mark the entry sheet as open BEFORE any UI/config refresh. Cloud snapshots
   // use this flag to defer chip/layout rebuilds while the user is tapping options.
+  if(isAdminShopView()){ alert('Admin Shop view read-only hai — nayi entry add nahi ki ja sakti.'); return; }
   entryFormOpen=true;
   entryConfigRefreshPending=false;
   prepareEntryLayoutDOM();
-  if(isAdminShopView()){ alert('Admin Shop view read-only hai — nayi entry add nahi ki ja sakti.'); return; }
   hideSaveError('saveErrorBanner');
   editingId = null;
   rangeInputMode = 'auto';
@@ -17273,4 +17287,9 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
     z-index:12!important;
   }
 }
+</style>
+
+<style id="phase24-single-entry-overlay-guard">
+/* Phase 24: one Add/Edit Entry sheet at a time; preserve the native dashboard shell. */
+#overlay { isolation:isolate; }
 </style>
