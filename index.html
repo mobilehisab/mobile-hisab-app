@@ -17116,3 +17116,69 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
   html body #menuDropdown.hidden{display:flex!important;}
 }
 </style>
+
+
+<!-- Phase 21: make Add Mobile use the exact same desktop workspace geometry as Expenses. -->
+<style id="phase21-add-mobile-expenses-parity">
+@media (min-width:1000px){
+  html body #overlay:not(.hidden){
+    position:fixed!important;inset:82px 0 0 304px!important;top:82px!important;right:0!important;bottom:0!important;left:304px!important;
+    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+    display:block!important;align-items:stretch!important;justify-content:flex-start!important;
+    margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+    background:#f4f5f8!important;z-index:18!important;overflow:auto!important;box-sizing:border-box!important;
+    opacity:1!important;visibility:visible!important;transform:none!important;
+  }
+  html body #overlay:not(.hidden)>.sheet{
+    position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+    display:block!important;width:100%!important;min-width:0!important;max-width:none!important;
+    height:auto!important;min-height:100%!important;max-height:none!important;
+    margin:0!important;padding:24px 28px 44px!important;
+    border:0!important;border-radius:0!important;background:#f4f5f8!important;color:#14161c!important;
+    box-shadow:none!important;overflow:visible!important;transform:none!important;box-sizing:border-box!important;
+  }
+  html body #overlay:not(.hidden)>.sheet>*{max-width:none;}
+  html body #overlay:not(.hidden)>.sheet .safe-page-close{
+    position:sticky!important;top:8px!important;float:right!important;margin:0 0 12px 12px!important;
+    z-index:30!important;width:44px!important;height:44px!important;
+  }
+  html body #overlay:not(.hidden)>.sheet #sheetTitle{
+    display:block!important;clear:none!important;padding-top:2px!important;margin:4px 0 24px!important;
+    font-size:30px!important;line-height:1.2!important;font-weight:900!important;color:#14161c!important;
+  }
+  html body #overlay:not(.hidden)>.sheet .sheet-handle{display:none!important;}
+  html body #overlay:not(.hidden)>.sheet .sheet-actions{
+    position:sticky!important;bottom:0!important;z-index:20!important;margin-top:18px!important;
+    padding:12px 0 8px!important;background:#f4f5f8!important;
+  }
+  html body #menuDropdown{position:fixed!important;z-index:30!important;visibility:visible!important;}
+  html body #menuDropdown.hidden{display:flex!important;}
+  html body .app{visibility:visible!important;}
+}
+</style>
+<script id="phase21-add-mobile-workspace-guard">
+(function(){
+  'use strict';
+  var overlay=document.getElementById('overlay');
+  var menu=document.getElementById('menuDropdown');
+  var app=document.querySelector('.app');
+  if(!overlay)return;
+  function syncWorkspace(){
+    var desktop=window.matchMedia&&window.matchMedia('(min-width:1000px)').matches;
+    var open=!overlay.classList.contains('hidden');
+    if(desktop&&open){
+      if(menu){menu.style.setProperty('visibility','visible','important');menu.style.setProperty('z-index','30','important');}
+      if(app)app.style.setProperty('visibility','visible','important');
+      overlay.style.setProperty('z-index','18','important');
+    }
+  }
+  new MutationObserver(syncWorkspace).observe(overlay,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',syncWorkspace);
+  document.addEventListener('click',function(ev){
+    var add=ev.target&&ev.target.closest?ev.target.closest('#leloHeroAdd,#fabAdd,[data-open-add-mobile]'):null;
+    if(!add)return;
+    window.setTimeout(syncWorkspace,0);
+  },true);
+  syncWorkspace();
+})();
+</script>
