@@ -15927,6 +15927,50 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   html body .menu-dropdown,html body .menu-dropdown.hidden{z-index:20!important;}
 }
 </style>
+<style id="phase20-add-mobile-native-layout">
+/* Add Mobile is a first-class app page on desktop, not a detached modal. */
+@media (min-width:1000px){
+  html body #overlay:not(.hidden){
+    position:fixed!important;
+    inset:82px 0 0 304px!important;
+    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+    display:block!important;overflow:hidden!important;
+    padding:24px 28px 32px!important;box-sizing:border-box!important;
+    align-items:stretch!important;justify-content:stretch!important;
+    background:#f4f5f8!important;backdrop-filter:none!important;
+    z-index:20!important;
+  }
+  html body #overlay>.sheet{
+    position:relative!important;display:block!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    height:100%!important;max-height:none!important;min-height:0!important;
+    margin:0!important;padding:24px 28px 36px!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    box-sizing:border-box!important;
+    border:1px solid var(--border,#d9dee7)!important;
+    border-radius:22px!important;
+    background:var(--surface,#fff)!important;
+    box-shadow:0 8px 28px rgba(20,30,50,.06)!important;
+  }
+  html body #overlay>.sheet>.sheet-handle{display:none!important;}
+  html body #overlay>.sheet>h2#sheetTitle{
+    font-size:clamp(24px,2vw,32px)!important;line-height:1.2!important;
+    margin:0 0 22px!important;color:var(--text,#172033)!important;
+  }
+  html body #overlay>.sheet>.safe-page-close{
+    position:sticky!important;float:right!important;top:0!important;
+    z-index:8!important;margin:0 0 8px 12px!important;
+  }
+  html body #overlay .sec-label{margin-top:20px!important;}
+  html body #overlay .field input,
+  html body #overlay input:not([type=checkbox]):not([type=radio]),
+  html body #overlay select,
+  html body #overlay textarea{max-width:100%;box-sizing:border-box;}
+  html body #menuDropdown{z-index:30!important;visibility:visible!important;}
+  html body #menuDropdown.hidden{display:flex!important;}
+}
+</style>
+
 </body>
 </html>
 
