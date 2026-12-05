@@ -17086,99 +17086,89 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
 })();
 </script>
 
-<!-- Phase 20: Add Mobile opens as a native full-page workspace, matching the business menu pages. -->
-<style id="phase20-add-mobile-native-page">
-@media (min-width:1000px){
-  html body #overlay:not(.hidden){
-    position:fixed!important;inset:82px 0 0 304px!important;left:304px!important;right:0!important;top:82px!important;bottom:0!important;
-    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
-    display:block!important;padding:0!important;margin:0!important;
-    background:#f4f5f8!important;z-index:22!important;overflow:auto!important;box-sizing:border-box!important;
-    align-items:stretch!important;justify-content:flex-start!important;
-  }
-  html body #overlay:not(.hidden)>.sheet{
-    position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;
-    min-height:100%!important;height:auto!important;max-height:none!important;margin:0!important;
-    padding:24px 28px 44px!important;border:0!important;border-radius:0!important;
-    background:#f4f5f8!important;color:#14161c!important;box-shadow:none!important;
-    overflow:visible!important;transform:none!important;box-sizing:border-box!important;
-  }
-  html body #overlay:not(.hidden)>.sheet .safe-page-close{
-    position:sticky!important;float:right!important;top:8px!important;margin:0 0 12px 12px!important;z-index:8!important;
-  }
-  html body #overlay:not(.hidden)>.sheet #sheetTitle{
-    font-size:30px!important;line-height:1.2!important;letter-spacing:-.6px!important;margin:4px 0 24px!important;color:#14161c!important;
-  }
-  html body #overlay:not(.hidden)>.sheet .sheet-handle{display:none!important;}
-  html body #overlay:not(.hidden)>.sheet .entry-field-heading{margin-top:18px!important;}
-  html body #overlay:not(.hidden)>.sheet .btn-save{position:sticky!important;bottom:12px!important;z-index:6!important;box-shadow:0 8px 24px rgba(20,22,29,.12)!important;}
-  html body #menuDropdown{z-index:30!important;visibility:visible!important;}
-  html body #menuDropdown.hidden{display:flex!important;}
+
+<!-- Phase 20: unify all business and platform pages with the native Home visual system. -->
+<style id="phase20-home-theme-consistency">
+:root{
+  --mh-home-bg:#f4f5f8;
+  --mh-home-surface:#ffffff;
+  --mh-home-ink:#17191f;
+  --mh-home-muted:#707887;
+  --mh-home-border:#e4e7ed;
+  --mh-home-red:#ed1c24;
+  --mh-home-red-soft:#fdebed;
+  --mh-home-radius:18px;
+}
+/* Match typography across all page surfaces without changing the underlying controls or logic. */
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome){
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;
+  color:var(--mh-home-ink);
+}
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay) > .sheet,
+html body #settingsOverlay .settings-shell,
+html body #personalAccountHome [data-personal-screen]{
+  background:var(--mh-home-bg)!important;
+  color:var(--mh-home-ink)!important;
+}
+/* Page headings use one consistent scale, like the Home dashboard section headings. */
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) :is(.sheet-head h2,.sheet-head h3,.settings-home-title,.settings-page-title,[data-page-title],h1.page-title){
+  color:var(--mh-home-ink)!important;
+  font-family:inherit!important;
+  font-size:clamp(20px,1.45vw,25px)!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+  letter-spacing:-.55px!important;
+}
+/* Common cards: same white surfaces, fine borders and generous corners as Home. */
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) :is(.card,.settings-section-card,.settings-category,.contact-card,.analytics-card,.report-card,.history-card,[data-card]){
+  background:var(--mh-home-surface)!important;
+  border:1px solid var(--mh-home-border)!important;
+  border-radius:var(--mh-home-radius)!important;
+  box-shadow:0 2px 8px rgba(20,28,45,.035)!important;
+}
+/* Consistent field sizing and typography; preserve each field's existing width and behavior. */
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  font-family:inherit!important;
+  font-size:14px!important;
+  line-height:1.35!important;
+  color:var(--mh-home-ink)!important;
+  border:1px solid var(--mh-home-border)!important;
+  border-radius:13px!important;
+  background:#fff!important;
+  min-height:42px;
+}
+/* Buttons share Home's weight, height, corner radius and interaction feel. */
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) button{
+  font-family:inherit!important;
+  font-size:13.5px!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+  border-radius:12px!important;
+  min-height:38px;
+  transition:background-color .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease;
+}
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) button:active{transform:translateY(1px);}
+/* Keep the app's established red primary action and white outlined secondary action. */
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) :is(.btn-primary,.btn-save,.primary-action,[data-variant="primary"]){
+  background:var(--mh-home-red)!important;border-color:var(--mh-home-red)!important;color:#fff!important;
+}
+html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay,#personalAccountHome) :is(.btn-secondary,.btn-cancel,.secondary-action,[data-variant="secondary"]){
+  background:#fff!important;border:1px solid var(--mh-home-border)!important;color:#343b48!important;
+}
+/* Platform screens use the same Home content typography and card rhythm. */
+html body #personalAccountHome [data-personal-screen]{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif!important;
+  color:var(--mh-home-ink)!important;
+}
+html body #personalAccountHome [data-personal-screen] h1,
+html body #personalAccountHome [data-personal-screen] h2,
+html body #personalAccountHome [data-personal-screen] h3{
+  font-family:inherit!important;color:var(--mh-home-ink)!important;font-weight:800!important;letter-spacing:-.45px!important;
+}
+html body #personalAccountHome [data-personal-screen] :is(.card,.listing-card,.post-card,.chat-row){
+  background:#fff!important;border:1px solid var(--mh-home-border)!important;border-radius:18px!important;
+}
+@media(max-width:999px){
+  html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay) :is(.sheet-head h2,.sheet-head h3){font-size:20px!important;}
 }
 </style>
-
-
-<!-- Phase 21: make Add Mobile use the exact same desktop workspace geometry as Expenses. -->
-<style id="phase21-add-mobile-expenses-parity">
-@media (min-width:1000px){
-  html body #overlay:not(.hidden){
-    position:fixed!important;inset:82px 0 0 304px!important;top:82px!important;right:0!important;bottom:0!important;left:304px!important;
-    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
-    display:block!important;align-items:stretch!important;justify-content:flex-start!important;
-    margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-    background:#f4f5f8!important;z-index:18!important;overflow:auto!important;box-sizing:border-box!important;
-    opacity:1!important;visibility:visible!important;transform:none!important;
-  }
-  html body #overlay:not(.hidden)>.sheet{
-    position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
-    display:block!important;width:100%!important;min-width:0!important;max-width:none!important;
-    height:auto!important;min-height:100%!important;max-height:none!important;
-    margin:0!important;padding:24px 28px 44px!important;
-    border:0!important;border-radius:0!important;background:#f4f5f8!important;color:#14161c!important;
-    box-shadow:none!important;overflow:visible!important;transform:none!important;box-sizing:border-box!important;
-  }
-  html body #overlay:not(.hidden)>.sheet>*{max-width:none;}
-  html body #overlay:not(.hidden)>.sheet .safe-page-close{
-    position:sticky!important;top:8px!important;float:right!important;margin:0 0 12px 12px!important;
-    z-index:30!important;width:44px!important;height:44px!important;
-  }
-  html body #overlay:not(.hidden)>.sheet #sheetTitle{
-    display:block!important;clear:none!important;padding-top:2px!important;margin:4px 0 24px!important;
-    font-size:30px!important;line-height:1.2!important;font-weight:900!important;color:#14161c!important;
-  }
-  html body #overlay:not(.hidden)>.sheet .sheet-handle{display:none!important;}
-  html body #overlay:not(.hidden)>.sheet .sheet-actions{
-    position:sticky!important;bottom:0!important;z-index:20!important;margin-top:18px!important;
-    padding:12px 0 8px!important;background:#f4f5f8!important;
-  }
-  html body #menuDropdown{position:fixed!important;z-index:30!important;visibility:visible!important;}
-  html body #menuDropdown.hidden{display:flex!important;}
-  html body .app{visibility:visible!important;}
-}
-</style>
-<script id="phase21-add-mobile-workspace-guard">
-(function(){
-  'use strict';
-  var overlay=document.getElementById('overlay');
-  var menu=document.getElementById('menuDropdown');
-  var app=document.querySelector('.app');
-  if(!overlay)return;
-  function syncWorkspace(){
-    var desktop=window.matchMedia&&window.matchMedia('(min-width:1000px)').matches;
-    var open=!overlay.classList.contains('hidden');
-    if(desktop&&open){
-      if(menu){menu.style.setProperty('visibility','visible','important');menu.style.setProperty('z-index','30','important');}
-      if(app)app.style.setProperty('visibility','visible','important');
-      overlay.style.setProperty('z-index','18','important');
-    }
-  }
-  new MutationObserver(syncWorkspace).observe(overlay,{attributes:true,attributeFilter:['class']});
-  window.addEventListener('resize',syncWorkspace);
-  document.addEventListener('click',function(ev){
-    var add=ev.target&&ev.target.closest?ev.target.closest('#leloHeroAdd,#fabAdd,[data-open-add-mobile]'):null;
-    if(!add)return;
-    window.setTimeout(syncWorkspace,0);
-  },true);
-  syncWorkspace();
-})();
-</script>
