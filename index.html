@@ -3825,10 +3825,6 @@ function closeOverlayFromSafeButton(id){
     if(top===id){ requestOverlayClose(); return; }
   }
   el.classList.add('hidden');
-  if(id==='overlay'){
-    entryFormOpen=false;
-    entryConfigRefreshPending=false;
-  }
   if(id==='sellOverlay') sellingId=null;
   if(id==='imeiScanOverlay' && typeof stopImeiScan==='function') stopImeiScan();
   if(typeof syncMenuOpenState==='function') syncMenuOpenState();
@@ -3971,9 +3967,6 @@ const OVERLAY_IDS = ['overlay','sellOverlay','udharOverlay','cropOverlay','imeiS
 let overlayHistoryStack = [];
 
 function pushOverlayHistory(id){
-  // A visible sheet must have exactly one history entry. Re-opening the same
-  // sheet while it is already active must not create another Back/Cross layer.
-  if(overlayHistoryStack.length && overlayHistoryStack[overlayHistoryStack.length-1]===id) return;
   overlayHistoryStack.push(id);
   try{ history.pushState({mlOverlay:id}, '', location.href); }catch(e){}
 }
@@ -3995,10 +3988,6 @@ window.addEventListener('popstate', function(){
     const id = overlayHistoryStack.pop();
     const el = document.getElementById(id);
     if(el) el.classList.add('hidden');
-    if(id==='overlay'){
-      entryFormOpen=false;
-      entryConfigRefreshPending=false;
-    }
     if(id==='sellOverlay') sellingId = null;
     if(id==='cropOverlay'){
       document.getElementById('cropImg').src = '';
@@ -8147,15 +8136,12 @@ function initDateTimeModes(){
 }
 initDateTimeModes();
 function openAdd(){
-  const existingEntryOverlay=document.getElementById('overlay');
-  // Do not reset or stack another entry session when the sheet is already open.
-  if(existingEntryOverlay && !existingEntryOverlay.classList.contains('hidden')) return;
   // Mark the entry sheet as open BEFORE any UI/config refresh. Cloud snapshots
   // use this flag to defer chip/layout rebuilds while the user is tapping options.
-  if(isAdminShopView()){ alert('Admin Shop view read-only hai — nayi entry add nahi ki ja sakti.'); return; }
   entryFormOpen=true;
   entryConfigRefreshPending=false;
   prepareEntryLayoutDOM();
+  if(isAdminShopView()){ alert('Admin Shop view read-only hai — nayi entry add nahi ki ja sakti.'); return; }
   hideSaveError('saveErrorBanner');
   editingId = null;
   rangeInputMode = 'auto';
@@ -15941,102 +15927,6 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   html body .menu-dropdown,html body .menu-dropdown.hidden{z-index:20!important;}
 }
 </style>
-<style id="phase20-add-mobile-native-layout">
-/* Add Mobile is a first-class app page on desktop, not a detached modal. */
-@media (min-width:1000px){
-  html body #overlay:not(.hidden){
-    position:fixed!important;
-    inset:82px 0 0 304px!important;
-    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
-    display:block!important;overflow:hidden!important;
-    padding:24px 28px 32px!important;box-sizing:border-box!important;
-    align-items:stretch!important;justify-content:stretch!important;
-    background:#f4f5f8!important;backdrop-filter:none!important;
-    z-index:20!important;
-  }
-  html body #overlay>.sheet{
-    position:relative!important;display:block!important;
-    width:100%!important;max-width:none!important;min-width:0!important;
-    height:100%!important;max-height:none!important;min-height:0!important;
-    margin:0!important;padding:24px 28px 36px!important;
-    overflow-y:auto!important;overflow-x:hidden!important;
-    box-sizing:border-box!important;
-    border:1px solid var(--border,#d9dee7)!important;
-    border-radius:22px!important;
-    background:var(--surface,#fff)!important;
-    box-shadow:0 8px 28px rgba(20,30,50,.06)!important;
-  }
-  html body #overlay>.sheet>.sheet-handle{display:none!important;}
-  html body #overlay>.sheet>h2#sheetTitle{
-    font-size:clamp(24px,2vw,32px)!important;line-height:1.2!important;
-    margin:0 0 22px!important;color:var(--text,#172033)!important;
-  }
-  html body #overlay>.sheet>.safe-page-close{
-    position:sticky!important;float:right!important;top:0!important;
-    z-index:8!important;margin:0 0 8px 12px!important;
-  }
-  html body #overlay .sec-label{margin-top:20px!important;}
-  html body #overlay .field input,
-  html body #overlay input:not([type=checkbox]):not([type=radio]),
-  html body #overlay select,
-  html body #overlay textarea{max-width:100%;box-sizing:border-box;}
-  html body #menuDropdown{z-index:30!important;visibility:visible!important;}
-  html body #menuDropdown.hidden{display:flex!important;}
-}
-</style>
-
-<!-- Phase 21: align Add Mobile with the actual desktop shell and brand theme. -->
-<style id="phase21-add-mobile-theme-alignment">
-@media (min-width:700px){
-  html body #menuDropdown,html body #menuDropdown.hidden{display:flex!important;visibility:visible!important;position:fixed!important;top:16px!important;left:16px!important;right:auto!important;bottom:16px!important;width:272px!important;max-width:272px!important;height:auto!important;max-height:none!important;z-index:2500!important;transform:none!important;}
-  html body #overlay:not(.hidden){position:fixed!important;inset:82px 0 0 344px!important;left:344px!important;right:0!important;top:82px!important;bottom:0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;display:block!important;visibility:visible!important;overflow:hidden!important;padding:18px 22px 24px!important;margin:0!important;box-sizing:border-box!important;background:#f4f5f8!important;backdrop-filter:none!important;z-index:12!important;}
-  html body #overlay:not(.hidden)>.sheet{position:relative!important;inset:auto!important;display:block!important;width:100%!important;max-width:none!important;min-width:0!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:26px 30px 34px!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;border:1px solid #e4e7ed!important;border-radius:24px!important;background:#fff!important;color:#191b22!important;box-shadow:0 8px 28px rgba(20,30,50,.055)!important;transform:none!important;}
-  html body #overlay:not(.hidden)>.sheet>.sheet-handle{display:none!important;}
-  html body #overlay:not(.hidden)>.sheet>h2#sheetTitle{color:#191b22!important;font-size:clamp(26px,2vw,34px)!important;font-weight:850!important;letter-spacing:-.035em!important;line-height:1.15!important;margin:0 56px 26px 0!important;}
-  html body #overlay:not(.hidden)>.sheet>.safe-page-close{position:sticky!important;float:right!important;top:0!important;margin:0 0 8px 12px!important;z-index:15!important;border:1px solid #e4e7ed!important;border-radius:14px!important;background:#fff!important;color:#191b22!important;}
-  html body #overlay .sec-label{color:#343844!important;font-weight:750!important;letter-spacing:.015em!important;}
-  html body #overlay input:not([type=checkbox]):not([type=radio]),html body #overlay select,html body #overlay textarea{border:1px solid #dfe3ea!important;border-radius:14px!important;background:#fff!important;color:#191b22!important;min-height:48px!important;box-shadow:none!important;}
-  html body #overlay .chip-opt,html body #overlay .model-suggestion-chip{border:1px solid #e1e5ec!important;border-radius:999px!important;background:#fff!important;color:#424956!important;}
-  html body #overlay .chip-opt.on,html body #overlay .chip-opt.active,html body #overlay .model-suggestion-chip.on,html body #overlay .model-suggestion-chip.active{background:#fdebed!important;border-color:#f3c5cb!important;color:#d7192d!important;}
-  html body #overlay .sheet-actions{position:static!important;margin-top:26px!important;padding:16px 0 8px!important;background:transparent!important;box-shadow:none!important;}
-  html body #overlay .sheet-actions button.primary,html body #overlay .sheet-actions button[type=submit]{background:#e7192d!important;color:#fff!important;border-radius:14px!important;min-height:52px!important;}
-}
-</style>
-
-<style id="phase22-add-mobile-real-app-shell">
-/* Desktop Add Mobile must render inside the same visible application shell. */
-@media (min-width:1000px){
-  html body .app{visibility:visible!important;}
-  html body #menuDropdown,html body #menuDropdown.hidden{
-    display:flex!important;visibility:visible!important;position:fixed!important;
-    top:0!important;left:0!important;bottom:0!important;right:auto!important;
-    width:344px!important;max-width:344px!important;height:100dvh!important;
-    max-height:100dvh!important;z-index:60!important;transform:none!important;
-    overflow-y:auto!important;
-  }
-  html body #overlay:not(.hidden){
-    position:fixed!important;inset:82px 0 0 344px!important;
-    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
-    display:block!important;visibility:visible!important;overflow:hidden!important;
-    padding:18px 28px 28px!important;margin:0!important;box-sizing:border-box!important;
-    background:#f4f5f8!important;backdrop-filter:none!important;z-index:40!important;
-  }
-  html body #overlay:not(.hidden)>.sheet{
-    position:relative!important;inset:auto!important;display:block!important;
-    width:100%!important;max-width:none!important;min-width:0!important;
-    height:100%!important;max-height:none!important;min-height:0!important;
-    margin:0!important;padding:28px 32px 40px!important;box-sizing:border-box!important;
-    overflow-y:auto!important;overflow-x:hidden!important;
-    border:1px solid #e4e7ed!important;border-radius:24px!important;
-    background:#fff!important;color:#191b22!important;
-    box-shadow:0 8px 28px rgba(20,30,50,.055)!important;
-    transform:none!important;
-  }
-  html body #overlay:not(.hidden)>.sheet>.sheet-handle{display:none!important;}
-  html body #overlay:not(.hidden)>.sheet>.safe-page-close{position:sticky!important;float:right!important;top:0!important;z-index:10!important;}
-}
-</style>
-
 </body>
 </html>
 
@@ -17195,101 +17085,3 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
   },true);
 })();
 </script>
-
-
-<script id="phase22-add-mobile-shell-runtime">
-(function(){
-  'use strict';
-  function applyAddMobileShell(){
-    if(!window.matchMedia || !window.matchMedia('(min-width:1000px)').matches) return;
-    var app=document.querySelector('.app');
-    var menu=document.getElementById('menuDropdown');
-    var overlay=document.getElementById('overlay');
-    var sheet=overlay&&overlay.querySelector(':scope > .sheet');
-    if(app) app.style.setProperty('visibility','visible','important');
-    if(menu){
-      menu.classList.remove('hidden');
-      menu.style.setProperty('display','flex','important');
-      menu.style.setProperty('visibility','visible','important');
-      menu.style.setProperty('position','fixed','important');
-      menu.style.setProperty('left','0','important');
-      menu.style.setProperty('top','0','important');
-      menu.style.setProperty('bottom','0','important');
-      menu.style.setProperty('width','344px','important');
-      menu.style.setProperty('max-width','344px','important');
-      menu.style.setProperty('height','100dvh','important');
-      menu.style.setProperty('z-index','60','important');
-    }
-    if(overlay && !overlay.classList.contains('hidden')){
-      Object.assign(overlay.style,{position:'fixed',inset:'82px 0 0 344px',left:'344px',right:'0',top:'82px',bottom:'0',width:'auto',height:'auto',display:'block',visibility:'visible',overflow:'hidden',padding:'18px 28px 28px',margin:'0',boxSizing:'border-box',background:'#f4f5f8',zIndex:'40'});
-    }
-    if(sheet){
-      Object.assign(sheet.style,{position:'relative',inset:'auto',display:'block',width:'100%',maxWidth:'none',minWidth:'0',height:'100%',maxHeight:'none',minHeight:'0',margin:'0',padding:'28px 32px 40px',boxSizing:'border-box',overflowY:'auto',overflowX:'hidden',border:'1px solid #e4e7ed',borderRadius:'24px',background:'#fff',color:'#191b22',boxShadow:'0 8px 28px rgba(20,30,50,.055)',transform:'none'});
-      var handle=sheet.querySelector('.sheet-handle');if(handle)handle.style.display='none';
-    }
-  }
-  var original=window.openAdd;
-  if(typeof original==='function' && !original.__phase22Wrapped){
-    var wrapped=function(){var result=original.apply(this,arguments);requestAnimationFrame(applyAddMobileShell);setTimeout(applyAddMobileShell,80);return result;};
-    wrapped.__phase22Wrapped=true;window.openAdd=wrapped;
-  }
-  document.addEventListener('click',function(e){
-    if(e.target && e.target.closest && e.target.closest('#fabAdd,[data-action="add-mobile"],#btnAddMobile')){
-      requestAnimationFrame(applyAddMobileShell);setTimeout(applyAddMobileShell,80);setTimeout(applyAddMobileShell,250);
-    }
-  },true);
-  var overlay=document.getElementById('overlay');
-  if(overlay){new MutationObserver(function(){if(!overlay.classList.contains('hidden')){requestAnimationFrame(applyAddMobileShell);setTimeout(applyAddMobileShell,60);}}).observe(overlay,{attributes:true,attributeFilter:['class']});}
-})();
-</script>
-
-
-<!-- Phase 23: final desktop workspace sizing override for Add Mobile.
-     The legacy 480px sheet cap was still winning in the cascade. -->
-<style id="phase23-add-mobile-full-content-workspace">
-@media (min-width:1000px){
-  html body #overlay:not(.hidden){
-    position:fixed!important;
-    top:82px!important;right:0!important;bottom:0!important;left:400px!important;
-    width:auto!important;height:auto!important;
-    display:block!important;overflow:hidden!important;
-    padding:18px 28px 28px!important;margin:0!important;
-    box-sizing:border-box!important;background:#f4f5f8!important;
-    z-index:40!important;
-  }
-  html body #overlay:not(.hidden) > .sheet{
-    position:absolute!important;inset:18px 28px 28px 28px!important;
-    display:block!important;
-    width:auto!important;max-width:none!important;min-width:0!important;
-    height:auto!important;min-height:0!important;max-height:none!important;
-    margin:0!important;padding:30px 34px 28px!important;
-    box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;
-    border:1px solid #e5e8ee!important;border-radius:24px!important;
-    background:#fff!important;color:#191b22!important;
-    box-shadow:0 4px 18px rgba(25,35,50,.045)!important;
-    transform:none!important;
-  }
-  html body #overlay:not(.hidden) > .sheet > .sheet-handle{display:none!important;}
-  html body #overlay:not(.hidden) > .sheet > h2#sheetTitle{
-    margin:0 64px 28px 0!important;font-size:clamp(26px,2vw,34px)!important;
-    line-height:1.15!important;font-weight:850!important;color:#191b22!important;
-  }
-  html body #overlay:not(.hidden) > .sheet > .safe-page-close{
-    position:sticky!important;top:0!important;float:right!important;
-    margin:0 0 8px 12px!important;z-index:20!important;
-  }
-  html body #overlay:not(.hidden) .sheet-actions{
-    position:sticky!important;bottom:-28px!important;
-    margin:28px -34px -28px!important;padding:16px 34px 22px!important;
-    background:rgba(255,255,255,.97)!important;
-    border-top:1px solid #eceef2!important;
-    box-shadow:0 -5px 16px rgba(20,30,45,.035)!important;
-    z-index:12!important;
-  }
-}
-</style>
-
-<style id="phase24-single-entry-overlay-guard">
-/* Phase 24: one Add/Edit Entry sheet at a time; preserve the native dashboard shell. */
-#overlay { isolation:isolate; }
-</style>
