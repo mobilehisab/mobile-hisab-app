@@ -9787,7 +9787,10 @@ document.getElementById('btnReportsPdf').onclick = function(){
     '<tr class="net"><td>Net profit</td><td style="text-align:right;">'+fmt(netProfit)+'</td></tr>'+
     '</table>'+
 
-    '</body></html>';
+    '
+
+
+</body></html>';
   const w = window.open('', '_blank');
   if(!w){ alert('Popup block ho gaya — browser settings mein popups allow karein aur dobara koshish karein.'); return; }
   w.document.open();
@@ -13698,6 +13701,7 @@ function buildPublicMarketplaceListing(entry, profile, ownerUid){
     priceRange:cleanText(entry.range,80),
     quantity:qty,
     shopName:cleanText(safeProfile.shopName,100),
+    city:cleanText(safeProfile.city||safeProfile.shopCity||'',80),
     listingStatus:'available',
     updatedAtClient:new Date().toISOString()
   };
@@ -15564,7 +15568,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     host.innerHTML=rows.map(function(x){
       var title=[x.brand,x.model].filter(Boolean).join(' ');
       var specs=[x.ram&&('RAM '+x.ram),x.storage&&x.storage,x.condition,x.batteryHealth&&('Battery '+x.batteryHealth),x.status].filter(Boolean);
-      return '<article class="market-listing-card"><div class="market-card-top"><div class="market-card-title">'+esc(title||'Mobile phone')+'</div><div class="market-card-price">'+esc(money(x.priceRange))+'</div></div><div class="market-card-specs">'+specs.map(function(t){return '<span class="market-spec">'+esc(t)+'</span>';}).join('')+'</div><div class="market-card-footer"><span>🏪 '+esc(x.shopName||'Mobile shop')+'</span><span>Available · '+esc(x.quantity||1)+' pcs</span></div></article>';
+      return '<article class="market-listing-card"><div class="market-card-top"><div class="market-card-title">'+esc(title||'Mobile phone')+'</div><div class="market-card-price">'+esc(money(x.priceRange))+'</div></div><div class="market-card-specs">'+specs.map(function(t){return '<span class="market-spec">'+esc(t)+'</span>';}).join('')+'</div><div class="market-card-footer"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'" style="border:0;background:transparent;color:var(--accent,#f59e0b);padding:0;text-align:left;font:inherit;font-weight:750;text-decoration:underline;cursor:pointer;">🏪 '+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(x.quantity||1)+' pcs</span></div></article>';
     }).join('');
   }
   window.startMarketplaceFeed=function(force){
@@ -16037,6 +16041,72 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 }
 </style>
 
+<script id="phase26-existing-stock-publish-and-shop-pages">
+(function(){
+ 'use strict';
+ function esc(v){return String(v==null?'':v).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];});}
+ function eligible(e){return e && !e.sold && !(typeof isReturnedSale==='function'&&isReturnedSale(e)) && Number(e.quantity||0)>0;}
+ function injectEntryPublish(){
+  var save=document.getElementById('btnSave'); if(!save||document.getElementById('entryMarketplacePublish'))return;
+  var wrap=document.createElement('label');wrap.id='entryMarketplacePublish';wrap.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 13px;margin:0 0 12px;border:1px solid var(--border,#555);border-radius:12px;background:var(--card,#222);font-size:13px;line-height:1.4;';
+  wrap.innerHTML='<input id="entryMarketplacePublishCheck" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent,#f59e0b);"><span><strong>Marketplace par bhi publish karein</strong><small style="display:block;opacity:.7;margin-top:3px;">Sirf public mobile details share hongi. Buy price, IMEI aur private details hidden rahengi.</small></span>';
+  save.parentNode.parentNode.insertBefore(wrap,save.parentNode);
+ }
+ var originalSave=window.saveEntry;
+ if(typeof originalSave==='function'&&!window.__phase26SaveWrapped){
+  window.__phase26SaveWrapped=true;
+  window.saveEntry=function(){
+   var checkbox=document.getElementById('entryMarketplacePublishCheck');
+   var publish=!!(checkbox&&checkbox.checked&&typeof userRole!=='undefined'&&userRole==='shop'&&!(typeof isAdminShopView==='function'&&isAdminShopView()));
+   var before=new Set((Array.isArray(window.inventory)?window.inventory:[]).map(function(x){return String(x.id);}));
+   var editing=typeof editingId!=='undefined'?editingId:null;
+   originalSave.apply(this,arguments);
+   if(checkbox)checkbox.checked=false;
+   if(!publish)return;
+   var changed=(Array.isArray(window.inventory)?window.inventory:[]).filter(function(e){return e&&e.id&&(!before.has(String(e.id))||String(e.id)===String(editing));});
+   (async function(){
+    var done=0;
+    for(var i=0;i<changed.length;i++){
+     var e=changed[i]; if(!eligible(e))continue;
+     try{await setMarketplaceListing(e,true);e.marketplaceEnabled=true;done++;}
+     catch(err){console.warn('Entry marketplace publish failed',err);}
+    }
+    if(done){if(typeof saveInventory==='function')await saveInventory();if(typeof render==='function')render();if(typeof showToast==='function')showToast(done+' mobile(s) Marketplace par publish ho gaye.');}
+    else if(typeof showToast==='function')showToast('Entry save ho gayi, lekin Marketplace publish nahi ho saka. Internet aur Firestore Rules check karein.');
+   })();
+  };
+ }
+ // Add a public shop profile page in the marketplace shell.
+ function ensureProfile(){
+  if(document.getElementById('publicShopProfilePanel'))return;
+  var panel=document.createElement('section');panel.id='publicShopProfilePanel';panel.style.cssText='display:none;position:fixed;inset:0;z-index:13000;background:var(--bg,#111);color:var(--text,#fff);overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));';
+  panel.innerHTML='<div style="max-width:900px;margin:0 auto;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><button id="publicShopProfileBack" type="button" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 13px;font-size:18px;">←</button><div style="min-width:0;flex:1;"><div id="publicShopProfileName" style="font-size:22px;font-weight:850;">Shop</div><div id="publicShopProfileCity" style="font-size:12px;opacity:.7;"></div></div></div><div id="publicShopProfileCount" style="font-size:13px;opacity:.75;margin-bottom:12px;"></div><div id="publicShopProfileListings" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;"></div></div>';
+  document.body.appendChild(panel);
+  document.getElementById('publicShopProfileBack').addEventListener('click',function(){panel.style.display='none';});
+ }
+ async function openProfile(shopId,shopName,city){
+  ensureProfile();var panel=document.getElementById('publicShopProfilePanel');panel.style.display='block';
+  document.getElementById('publicShopProfileName').textContent=shopName||'Mobile Shop';document.getElementById('publicShopProfileCity').textContent=city||'';
+  var host=document.getElementById('publicShopProfileListings');host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ke mobiles load ho rahe hain…</div>';
+  if(!window.fbDb||!shopId){host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ki listings abhi available nahi.</div>';return;}
+  try{
+   var snap=await window.fbDb.collection('marketplaceListings').where('shopId','==',String(shopId)).where('listingStatus','==','available').limit(100).get();
+   var rows=[];snap.forEach(function(doc){var d=doc.data()||{};if(d.listingStatus==='available' && String(d.shopId||'')===String(shopId))rows.push(d);});
+   rows=rows.filter(function(x){return Number(x.quantity||0)>0;});
+   document.getElementById('publicShopProfileCount').textContent=rows.length+' available mobile(s)';
+   if(!rows.length){host.innerHTML='<div style="padding:18px;border:1px dashed var(--border,#666);border-radius:13px;opacity:.75;">Is shop ki koi available published mobile listing nahi.</div>';return;}
+   host.innerHTML=rows.map(function(x){var specs=[x.ram&&('RAM '+x.ram),x.storage,x.condition,x.batteryHealth&&('Battery '+x.batteryHealth),x.status].filter(Boolean);return '<article style="border:1px solid var(--border,#555);border-radius:14px;background:var(--card,#222);overflow:hidden;"><div style="padding:14px 14px 9px;display:flex;justify-content:space-between;gap:8px;"><strong>'+esc([x.brand,x.model].filter(Boolean).join(' '))+'</strong><strong style="color:var(--accent,#f59e0b);white-space:nowrap;">'+esc(x.priceRange||'Price not provided')+'</strong></div><div style="padding:0 14px 13px;display:flex;flex-wrap:wrap;gap:6px;">'+specs.map(function(t){return '<span style="font-size:11px;padding:5px 8px;border-radius:7px;background:rgba(127,127,127,.13);">'+esc(t)+'</span>';}).join('')+'</div><div style="padding:9px 14px;border-top:1px solid var(--border,#555);font-size:11px;opacity:.7;">Available · '+esc(x.quantity||1)+' pcs</div></article>';}).join('');
+  }catch(err){console.warn('Public shop profile load failed',err);host.innerHTML='<div style="padding:18px;opacity:.75;">Shop listings access nahi ho sakin. Firestore public-read rules check karein.</div>';}
+ }
+ function bindFeed(){
+  var host=document.getElementById('marketplaceListingsFeed');if(!host||host.dataset.phase26Bound)return;host.dataset.phase26Bound='1';
+  host.addEventListener('click',function(ev){var b=ev.target.closest('[data-public-shop]');if(!b)return;ev.preventDefault();openProfile(b.getAttribute('data-public-shop'),b.getAttribute('data-shop-name'),b.getAttribute('data-shop-city'));});
+ }
+ function boot(){injectEntryPublish();ensureProfile();bindFeed();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+ var mo=new MutationObserver(function(){injectEntryPublish();bindFeed();});mo.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
 
