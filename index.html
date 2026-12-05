@@ -15989,6 +15989,40 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 }
 </style>
 
+<style id="phase22-add-mobile-real-app-shell">
+/* Desktop Add Mobile must render inside the same visible application shell. */
+@media (min-width:1000px){
+  html body .app{visibility:visible!important;}
+  html body #menuDropdown,html body #menuDropdown.hidden{
+    display:flex!important;visibility:visible!important;position:fixed!important;
+    top:0!important;left:0!important;bottom:0!important;right:auto!important;
+    width:344px!important;max-width:344px!important;height:100dvh!important;
+    max-height:100dvh!important;z-index:60!important;transform:none!important;
+    overflow-y:auto!important;
+  }
+  html body #overlay:not(.hidden){
+    position:fixed!important;inset:82px 0 0 344px!important;
+    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+    display:block!important;visibility:visible!important;overflow:hidden!important;
+    padding:18px 28px 28px!important;margin:0!important;box-sizing:border-box!important;
+    background:#f4f5f8!important;backdrop-filter:none!important;z-index:40!important;
+  }
+  html body #overlay:not(.hidden)>.sheet{
+    position:relative!important;inset:auto!important;display:block!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    height:100%!important;max-height:none!important;min-height:0!important;
+    margin:0!important;padding:28px 32px 40px!important;box-sizing:border-box!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    border:1px solid #e4e7ed!important;border-radius:24px!important;
+    background:#fff!important;color:#191b22!important;
+    box-shadow:0 8px 28px rgba(20,30,50,.055)!important;
+    transform:none!important;
+  }
+  html body #overlay:not(.hidden)>.sheet>.sheet-handle{display:none!important;}
+  html body #overlay:not(.hidden)>.sheet>.safe-page-close{position:sticky!important;float:right!important;top:0!important;z-index:10!important;}
+}
+</style>
+
 </body>
 </html>
 
@@ -17145,5 +17179,52 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
     if(!close)return;
     /* Do not reset the sidebar to Home; the selected menu section remains highlighted. */
   },true);
+})();
+</script>
+
+
+<script id="phase22-add-mobile-shell-runtime">
+(function(){
+  'use strict';
+  function applyAddMobileShell(){
+    if(!window.matchMedia || !window.matchMedia('(min-width:1000px)').matches) return;
+    var app=document.querySelector('.app');
+    var menu=document.getElementById('menuDropdown');
+    var overlay=document.getElementById('overlay');
+    var sheet=overlay&&overlay.querySelector(':scope > .sheet');
+    if(app) app.style.setProperty('visibility','visible','important');
+    if(menu){
+      menu.classList.remove('hidden');
+      menu.style.setProperty('display','flex','important');
+      menu.style.setProperty('visibility','visible','important');
+      menu.style.setProperty('position','fixed','important');
+      menu.style.setProperty('left','0','important');
+      menu.style.setProperty('top','0','important');
+      menu.style.setProperty('bottom','0','important');
+      menu.style.setProperty('width','344px','important');
+      menu.style.setProperty('max-width','344px','important');
+      menu.style.setProperty('height','100dvh','important');
+      menu.style.setProperty('z-index','60','important');
+    }
+    if(overlay && !overlay.classList.contains('hidden')){
+      Object.assign(overlay.style,{position:'fixed',inset:'82px 0 0 344px',left:'344px',right:'0',top:'82px',bottom:'0',width:'auto',height:'auto',display:'block',visibility:'visible',overflow:'hidden',padding:'18px 28px 28px',margin:'0',boxSizing:'border-box',background:'#f4f5f8',zIndex:'40'});
+    }
+    if(sheet){
+      Object.assign(sheet.style,{position:'relative',inset:'auto',display:'block',width:'100%',maxWidth:'none',minWidth:'0',height:'100%',maxHeight:'none',minHeight:'0',margin:'0',padding:'28px 32px 40px',boxSizing:'border-box',overflowY:'auto',overflowX:'hidden',border:'1px solid #e4e7ed',borderRadius:'24px',background:'#fff',color:'#191b22',boxShadow:'0 8px 28px rgba(20,30,50,.055)',transform:'none'});
+      var handle=sheet.querySelector('.sheet-handle');if(handle)handle.style.display='none';
+    }
+  }
+  var original=window.openAdd;
+  if(typeof original==='function' && !original.__phase22Wrapped){
+    var wrapped=function(){var result=original.apply(this,arguments);requestAnimationFrame(applyAddMobileShell);setTimeout(applyAddMobileShell,80);return result;};
+    wrapped.__phase22Wrapped=true;window.openAdd=wrapped;
+  }
+  document.addEventListener('click',function(e){
+    if(e.target && e.target.closest && e.target.closest('#fabAdd,[data-action="add-mobile"],#btnAddMobile')){
+      requestAnimationFrame(applyAddMobileShell);setTimeout(applyAddMobileShell,80);setTimeout(applyAddMobileShell,250);
+    }
+  },true);
+  var overlay=document.getElementById('overlay');
+  if(overlay){new MutationObserver(function(){if(!overlay.classList.contains('hidden')){requestAnimationFrame(applyAddMobileShell);setTimeout(applyAddMobileShell,60);}}).observe(overlay,{attributes:true,attributeFilter:['class']});}
 })();
 </script>
