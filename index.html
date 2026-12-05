@@ -16878,3 +16878,101 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
   }catch(e){console.warn('lelo inject',e);}
 })();
 </script>
+
+
+<!-- Phase 16: render platform pages inside the existing Mobile Hisab desktop shell. -->
+<style id="phase16-native-app-shell-layout">
+@media (min-width:1000px){
+  /* Keep the original app and its pinned left menu visible. */
+  html body #personalAccountHome{
+    position:fixed!important;top:82px!important;right:0!important;bottom:0!important;left:304px!important;
+    inset:82px 0 0 304px!important;width:auto!important;height:auto!important;min-height:0!important;
+    z-index:10!important;overflow:hidden!important;background:#f4f5f8!important;color:#14161c!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  html body #personalAccountHome>header{display:none!important;}
+  html body #personalAccountHome #personalScreenHost{
+    display:block!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;
+    margin:0!important;padding:24px 28px 42px!important;overflow:auto!important;
+    background:#f4f5f8!important;box-sizing:border-box!important;
+  }
+  html body #personalAccountHome [data-personal-screen]{
+    width:100%!important;max-width:none!important;margin:0!important;
+  }
+  html body #personalAccountHome>nav{display:none!important;}
+  /* Match the Home content column and its card geometry. */
+  html body #personalAccountHome [data-personal-screen] > div:first-child{font-size:30px!important;letter-spacing:-.8px!important;}
+  html body #personalAccountHome .market-listing-card{border-radius:22px!important;}
+  html body #personalAccountHome .market-feed-message{border-style:solid!important;}
+  /* Sidebar must remain above the page surface, including its hidden-class desktop state. */
+  html body #menuDropdown{z-index:30!important;visibility:visible!important;}
+  html body #menuDropdown.hidden{display:flex!important;}
+  html body .app{visibility:visible!important;}
+}
+</style>
+<script id="phase16-native-app-shell-controller">
+(function(){
+  'use strict';
+  var hub=document.getElementById('personalAccountHome');
+  if(!hub) return;
+  var app=document.querySelector('.app');
+  var menu=document.getElementById('menuDropdown');
+  var previousOpen=window.openMobileHisabPlatform;
+  var desktop=function(){return !!(window.matchMedia&&window.matchMedia('(min-width:1000px)').matches);};
+  function applyDesktopShell(tab){
+    if(!desktop()) return;
+    if(app) app.style.setProperty('visibility','visible','important');
+    if(menu){menu.style.setProperty('visibility','visible','important');menu.style.setProperty('z-index','30','important');}
+    hub.style.setProperty('position','fixed','important');
+    hub.style.setProperty('top','82px','important');
+    hub.style.setProperty('right','0','important');
+    hub.style.setProperty('bottom','0','important');
+    hub.style.setProperty('left','304px','important');
+    hub.style.setProperty('inset','82px 0 0 304px','important');
+    hub.style.setProperty('width','auto','important');
+    hub.style.setProperty('height','auto','important');
+    hub.style.setProperty('z-index','10','important');
+    hub.style.setProperty('overflow','hidden','important');
+    hub.style.setProperty('display','block','important');
+    hub.style.setProperty('visibility','visible','important');
+    hub.style.setProperty('opacity','1','important');
+    var header=hub.querySelector(':scope > header'); if(header) header.style.setProperty('display','none','important');
+    var host=document.getElementById('personalScreenHost');
+    if(host){host.style.setProperty('height','100%','important');host.style.setProperty('max-width','none','important');host.style.setProperty('width','100%','important');host.style.setProperty('margin','0','important');host.style.setProperty('padding','24px 28px 42px','important');host.style.setProperty('overflow','auto','important');}
+    var nav=hub.querySelector(':scope > nav'); if(nav) nav.style.setProperty('display','none','important');
+    hub.querySelectorAll('[data-personal-screen]').forEach(function(el){
+      var active=el.getAttribute('data-personal-screen')===(tab||'home');
+      el.style.setProperty('display',active?'block':'none','important');
+      el.style.setProperty('width','100%','important');el.style.setProperty('max-width','none','important');
+      el.style.setProperty('margin','0','important');el.style.setProperty('visibility','visible','important');
+    });
+  }
+  window.openMobileHisabPlatform=function(tab){
+    tab=tab||'home';
+    if(typeof previousOpen==='function') previousOpen(tab);
+    else {
+      hub.style.setProperty('display','block','important');
+      hub.querySelectorAll('[data-personal-screen]').forEach(function(el){el.style.display=el.getAttribute('data-personal-screen')===tab?'block':'none';});
+    }
+    if(desktop()) applyDesktopShell(tab);
+  };
+  /* If a normal business-menu item is selected, close the platform surface first. */
+  document.addEventListener('click',function(ev){
+    if(!desktop()) return;
+    var item=ev.target&&ev.target.closest?ev.target.closest('#menuDropdown .menu-item'):null;
+    if(!item) return;
+    if(item.id==='btnOpenPublicMarketplace'||item.id==='btnOpenCommunity'||item.id==='btnOpenChats') return;
+    if(hub.style.display!=='none'){
+      hub.style.setProperty('display','none','important');
+      if(app) app.style.setProperty('visibility','visible','important');
+    }
+  },true);
+  /* Keep layout correct if a desktop window is resized while a platform page is open. */
+  window.addEventListener('resize',function(){
+    if(hub.style.display!=='none' && desktop()){
+      var active=hub.querySelector('[data-personal-screen]:not([style*="display: none"])');
+      applyDesktopShell(active?active.getAttribute('data-personal-screen'):'home');
+    }
+  });
+})();
+</script>
