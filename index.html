@@ -17014,3 +17014,70 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
   html body .app{visibility:visible!important;}
 }
 </style>
+
+<!-- Phase 18: reliable native menu selection and full-page docking for every business section. -->
+<style id="phase18-all-sections-docking">
+@media (min-width:1000px){
+  html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay):not(.hidden){
+    position:fixed!important;inset:82px 0 0 304px!important;left:304px!important;right:0!important;top:82px!important;bottom:0!important;
+    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;display:block!important;
+    align-items:stretch!important;justify-content:flex-start!important;padding:0!important;margin:0!important;
+    background:#f4f5f8!important;z-index:18!important;overflow:auto!important;box-sizing:border-box!important;
+  }
+  html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay):not(.hidden)>.sheet{
+    position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:100%!important;height:auto!important;
+    max-height:none!important;margin:0!important;padding:24px 28px 44px!important;border:0!important;border-radius:0!important;
+    background:#f4f5f8!important;color:#14161c!important;box-shadow:none!important;overflow:visible!important;transform:none!important;box-sizing:border-box!important;
+  }
+  html body #settingsOverlay:not(.hidden)>.settings-shell{width:100%!important;max-width:none!important;min-height:100%!important;height:auto!important;margin:0!important;padding:24px 28px 44px!important;border:0!important;border-radius:0!important;background:#f4f5f8!important;box-shadow:none!important;box-sizing:border-box!important;}
+  html body #menuDropdown{z-index:30!important;visibility:visible!important;}
+  html body #menuDropdown.hidden{display:flex!important;}
+  html body #menuDropdown .menu-item.active{background:#fdebed!important;color:#df1729!important;border-color:transparent!important;}
+}
+</style>
+<script id="phase18-menu-navigation-state">
+(function(){
+  'use strict';
+  var desktop=function(){return !!(window.matchMedia&&window.matchMedia('(min-width:1000px)').matches);};
+  var menu=document.getElementById('menuDropdown');
+  var hub=document.getElementById('personalAccountHome');
+  var map={
+    btnExpenses:'expensesOverlay',btnUdhar:'udharOverlay',btnContacts:'contactsOverlay',
+    btnAnalytics:'analyticsOverlay',btnReports:'reportsOverlay',btnActivityHistory:'activityHistoryOverlay',
+    btnRecycleBin:'recycleBinOverlay',btnSettings:'settingsOverlay',
+    btnOpenPublicMarketplace:'platform:marketplace',btnOpenCommunity:'platform:community',btnOpenChats:'platform:chats',
+    btnOpenShopMarketplace:'platform:manage'
+  };
+  function setActive(id){
+    if(!menu)return;
+    menu.querySelectorAll('.menu-item').forEach(function(b){b.classList.toggle('active',b.id===id);});
+  }
+  function closePageSurfaces(){
+    ['expensesOverlay','udharOverlay','contactsOverlay','analyticsOverlay','reportsOverlay','activityHistoryOverlay','recycleBinOverlay','settingsOverlay'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.add('hidden');});
+    if(hub)hub.style.setProperty('display','none','important');
+  }
+  document.addEventListener('click',function(ev){
+    var item=ev.target&&ev.target.closest?ev.target.closest('#menuDropdown .menu-item'):null;
+    if(!item)return;
+    var id=item.id;
+    if(id==='leloHome'){
+      setActive(id);closePageSurfaces();
+      if(desktop()){var app=document.querySelector('.app');if(app)app.style.setProperty('visibility','visible','important');window.scrollTo({top:0,behavior:'smooth'});}
+      return;
+    }
+    if(!map[id])return;
+    setActive(id);
+    if(desktop() && hub)hub.style.setProperty('display','none','important');
+    if(desktop()){
+      var app=document.querySelector('.app');if(app)app.style.setProperty('visibility','visible','important');
+      if(menu){menu.style.setProperty('visibility','visible','important');menu.style.setProperty('z-index','30','important');}
+    }
+  },true);
+  /* Preserve the selected page indicator when close buttons are used. */
+  document.addEventListener('click',function(ev){
+    var close=ev.target&&ev.target.closest?ev.target.closest('[data-safe-close-overlay],.safe-page-close,#btnExpensesClose,#btnContactsClose,#btnAnalyticsClose,#btnReportsClose,#btnActivityHistoryClose,#btnRecycleBinClose,#btnSettingsClose'):null;
+    if(!close)return;
+    /* Do not reset the sidebar to Home; the selected menu section remains highlighted. */
+  },true);
+})();
+</script>
