@@ -17436,3 +17436,97 @@ html body #personalAccountHome [data-personal-screen]{font-family:var(--mh-font)
 }
 </style>
 
+
+
+<style id="phase29-marketplace-entry-visual-and-navigation-fix">
+/* Entry selection: selected chips must remain readable in every theme. */
+#overlay .chip-opt.on,
+#saleOverlay .chip-opt.on,
+#overlay .chip-opt[aria-pressed="true"],
+#saleOverlay .chip-opt[aria-pressed="true"]{
+  background:#ed1c24!important;
+  border-color:#ed1c24!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-weight:750!important;
+}
+/* Marketplace publishing consent follows the same light card theme as the entry sheet. */
+#entryMarketplacePublish{
+  background:#fff!important;
+  color:#191b22!important;
+  border:1px solid #e2e5eb!important;
+  border-radius:14px!important;
+  box-shadow:0 2px 8px rgba(20,25,35,.045)!important;
+}
+#entryMarketplacePublish strong{color:#191b22!important;}
+#entryMarketplacePublish small{color:#687080!important;opacity:1!important;}
+#entryMarketplacePublish input{accent-color:#ed1c24!important;flex:0 0 18px!important;}
+/* Marketplace uses the app's normal content surface, not a second bottom-tab app. */
+#personalAccountHome>nav{display:none!important;}
+#personalAccountHome #personalScreenHost{
+  height:calc(100% - 68px - env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:30px!important;
+}
+@media(max-width:999px){
+  #personalAccountHome>nav{display:none!important;}
+  #personalAccountHome #personalScreenHost{
+    height:100%!important;
+    padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+</style>
+<script id="phase29-marketplace-publish-reliability">
+(function(){
+ 'use strict';
+ if(window.__phase29PublishReliability)return;
+ window.__phase29PublishReliability=true;
+ function safeToast(msg){if(typeof window.showToast==='function')window.showToast(msg);}
+ /* Keep the checkbox choice until the stock record has actually been created,
+    then publish the exact new inventory record (never a duplicate record). */
+ var prior=window.saveEntry;
+ if(typeof prior==='function'&&!prior.__phase29Wrapped){
+  var wrapped=function(){
+   var box=document.getElementById('entryMarketplacePublishCheck');
+   var wants=!!(box&&box.checked);
+   var before=new Set((Array.isArray(window.inventory)?window.inventory:[]).map(function(x){return String(x&&x.id||'');}));
+   var result=prior.apply(this,arguments);
+   if(!wants)return result;
+   Promise.resolve(result).then(function(){
+    setTimeout(async function(){
+     var rows=(Array.isArray(window.inventory)?window.inventory:[]).filter(function(e){return e&&e.id&&!before.has(String(e.id));});
+     if(!rows.length){
+      /* Save validation may have stopped the operation; don't claim publication. */
+      return;
+     }
+     if(typeof window.userRole==='undefined'||window.userRole!=='shop'||
+        (typeof window.isAdminShopView==='function'&&window.isAdminShopView())){
+      safeToast('Mobile save ho gaya. Marketplace publishing sirf shop owner account se ho sakti hai.');
+      return;
+     }
+     var published=0;
+     for(var i=0;i<rows.length;i++){
+      var e=rows[i];
+      if(e.sold||Number(e.quantity||0)<=0)continue;
+      try{
+       await window.setMarketplaceListing(e,true);
+       e.marketplaceEnabled=true;
+       published++;
+      }catch(err){console.error('Phase 29 publish failed',err);}
+     }
+     if(published){
+      if(typeof window.saveInventory==='function')await window.saveInventory();
+      if(typeof window.render==='function')window.render();
+      safeToast(published+' mobile(s) Marketplace par publish ho gaye.');
+     }else{
+      safeToast('Mobile save ho gaya, lekin Marketplace publish nahi hua. Internet, active shop login aur Firestore Rules check karein.');
+     }
+     if(box)box.checked=false;
+    },250);
+   }).catch(function(err){console.error('Entry save/publish flow failed',err);});
+   return result;
+  };
+  wrapped.__phase29Wrapped=true;
+  window.saveEntry=wrapped;
+ }
+})();
+</script>
