@@ -17066,6 +17066,10 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
       return;
     }
     if(!map[id])return;
+    /* Single-page navigation: close every previously opened section before
+       the original click handler opens the newly selected section. This
+       removes the need to press the old page's X/close button. */
+    closePageSurfaces();
     setActive(id);
     if(desktop() && hub)hub.style.setProperty('display','none','important');
     if(desktop()){
