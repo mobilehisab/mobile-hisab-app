@@ -15701,6 +15701,71 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   },true);}
 })();
 </script>
+
+<style id="phase12PlatformVisibilityFix">
+#personalAccountHome{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;z-index:2147483000!important;background:var(--bg,#fff)!important;color:var(--text,#171923)!important;overflow:hidden!important;}
+#personalAccountHome[style*="display: block"],#personalAccountHome[style*="display:block"]{visibility:visible!important;opacity:1!important;}
+#personalAccountHome header{display:flex!important;visibility:visible!important;min-height:62px!important;}
+#personalAccountHome #personalScreenHost{display:block!important;visibility:visible!important;min-height:0!important;}
+#personalAccountHome .personal-screen{color:var(--text,#171923)!important;}
+#personalAccountHome .personal-nav-button{min-height:58px!important;}
+</style>
+<script id="phase12PlatformOpenReliability">
+(function(){
+ 'use strict';
+ var hub=document.getElementById('personalAccountHome');
+ if(!hub) return;
+ var app=document.querySelector('.app');
+ var fab=document.getElementById('fabAdd');
+ var overlay=document.getElementById('accountOverlay');
+ var menu=document.getElementById('menuDropdown');
+ var state={returnToBusiness:false};
+ function open(tab){
+   state.returnToBusiness=!(typeof userRole!=='undefined'&&userRole==='user');
+   if(menu) menu.classList.add('hidden');
+   if(overlay) overlay.classList.add('hidden');
+   hub.style.setProperty('display','block','important');
+   hub.style.setProperty('visibility','visible','important');
+   hub.style.setProperty('opacity','1','important');
+   hub.style.setProperty('z-index','2147483000','important');
+   if(app) app.style.setProperty('visibility','hidden','important');
+   if(fab) fab.style.setProperty('display','none','important');
+   var close=document.getElementById('platformHubClose');
+   if(close) close.style.display=state.returnToBusiness?'inline-flex':'none';
+   hub.querySelectorAll('[data-personal-screen]').forEach(function(el){
+     var active=el.getAttribute('data-personal-screen')===(tab||'home');
+     el.style.setProperty('display',active?'block':'none','important');
+     el.style.visibility='visible';
+   });
+   hub.querySelectorAll('[data-personal-tab]').forEach(function(btn){btn.classList.toggle('is-active',btn.getAttribute('data-personal-tab')===(tab||'home'));});
+   var host=document.getElementById('personalScreenHost'); if(host) host.scrollTop=0;
+   if((tab||'home')==='home' && typeof window.startMarketplaceFeed==='function'){
+     try{window.startMarketplaceFeed(true);}catch(e){console.error('Marketplace feed:',e);}
+   }
+ }
+ function close(){
+   if(!state.returnToBusiness) return;
+   hub.style.setProperty('display','none','important');
+   if(app) app.style.removeProperty('visibility');
+   if(fab) fab.style.removeProperty('display');
+ }
+ // Capture clicks before legacy menu handlers so they cannot close the app
+ // without opening the platform surface.
+ document.addEventListener('click',function(ev){
+   var btn=ev.target&&ev.target.closest?ev.target.closest('#btnOpenPublicMarketplace,#btnOpenCommunity,#btnOpenChats'):null;
+   if(!btn) return;
+   ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+   open(btn.id==='btnOpenCommunity'?'community':btn.id==='btnOpenChats'?'chats':'home');
+ },true);
+ hub.querySelectorAll('[data-personal-tab]').forEach(function(btn){
+   btn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();open(btn.getAttribute('data-personal-tab'));});
+ });
+ var closeBtn=document.getElementById('platformHubClose');
+ if(closeBtn) closeBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();close();});
+ window.openMobileHisabPlatform=open;
+})();
+</script>
+
 </body>
 </html>
 
