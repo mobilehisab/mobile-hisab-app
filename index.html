@@ -2402,15 +2402,32 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
 </div>
 <div id="mobileCloudStartupGate" role="status" aria-live="polite"><div class="gate-card"><img class="gate-logo" src="icon-192.png" alt="Mobile Hisab" onerror="this.style.display='none'"><div class="gate-title">Mobile Hisab</div><div class="gate-by">by Z Mobile</div><div id="mobileCloudStartupGateAd" class="session-splash-ad startup-gate-ad" style="display:none;" aria-label="Sponsored advertisement"></div><div class="gate-status">Latest data verify kiya ja raha hai…</div><div class="gate-loader" aria-hidden="true"><i></i></div></div></div>
 <script>
-/* Prevent the cached/local dashboard from flashing before the cloud listener starts on a mobile refresh. */
+/* Prevent the cached/local dashboard from flashing before the cloud listener starts on a mobile refresh.
+   A bounded fallback is started here too, because Firebase auth restoration itself can stall before
+   startCloudSync() is reached. Never trap the user on the splash screen indefinitely. */
 (function(){
   try {
     var previouslySignedIn = localStorage.getItem('mobileLedger_wasLoggedIn') === '1';
     if (previouslySignedIn && navigator.onLine && window.matchMedia('(max-width: 767px)').matches) {
       var gate = document.getElementById('mobileCloudStartupGate');
-      if (gate) gate.classList.add('active');
+      if (gate) {
+        gate.classList.add('active');
+        window.__mhEarlyStartupFallback = setTimeout(function(){
+          var currentGate = document.getElementById('mobileCloudStartupGate');
+          if (currentGate && currentGate.classList.contains('active')) {
+            currentGate.classList.remove('active');
+            var status = document.getElementById('accountStatusLine');
+            if (status) {
+              status.textContent = 'Server se latest data nahi mil saka — phone mein saved data dikhaya ja raha hai. Internet milte hi sync dobara hoga.';
+              status.style.display = 'block';
+            }
+            console.warn('Early startup fallback: Firebase authentication/listener did not finish in time; showing local app.');
+          }
+          window.__mhEarlyStartupFallback = null;
+        }, 12000);
+      }
     }
-  } catch (e) {}
+  } catch (e) { console.warn('Startup gate fallback setup failed:', e); }
 })();
 </script>
 
@@ -13821,6 +13838,7 @@ function showMobileCloudStartupGate(){
 let mobileCloudAdExtraTimer=null;
 function hideMobileCloudStartupGate(){
   clearTimeout(mobileCloudGateTimer);mobileCloudGateTimer=null;
+  if(window.__mhEarlyStartupFallback){clearTimeout(window.__mhEarlyStartupFallback);window.__mhEarlyStartupFallback=null;}
   const gate=document.getElementById('mobileCloudStartupGate');
   if(!gate){clearTimeout(mobileCloudAdExtraTimer);mobileCloudAdExtraTimer=null;return;}
   // Offline/error exits must never be held open by an advertisement.
