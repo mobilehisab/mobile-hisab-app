@@ -15979,6 +15979,66 @@ html body .menu-dropdown .menu-footer-version span{font-size:10.5px!important;co
 /* close button (phone) */
 html body .menu-dropdown .menu-safe-close{top:calc(18px + 0px)!important;right:16px!important;width:36px!important;height:36px!important;border-radius:12px!important;background:#fff!important;border:1px solid #eceef2!important;box-shadow:none!important;font-size:22px!important;}
 </style>
+
+<style id="lelo-pages-match">
+/* ===== All pages / sheets / forms / welcome → lelomobile card look ===== */
+html body .sheet,html body .settings-shell,html body .account-shell{background:#fff!important;color:#14161c;}
+html body .sheet-head h3,html body .settings-topbar h2,html body .account-topbar h2{font-weight:900!important;letter-spacing:-.03em!important;color:#14161c!important;}
+html body .sheet-head{border-bottom:1px solid #eceef2!important;}
+html body .icon-btn,html body .sheet-head .icon-btn{background:#fff!important;border:1px solid #eceef2!important;border-radius:14px!important;color:#14161c!important;}
+html body .sheet .field label,html body .sheet label{color:#3a4150;font-weight:700;}
+html body .sheet table th{background:#f4f5f8!important;color:#555b69!important;}
+
+/* laptop / desktop: every page opens as a centred card in the content area (sidebar stays visible, dimmed) */
+@media(min-width:1000px){
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay){align-items:center!important;justify-content:center!important;padding:28px 28px 28px 320px!important;box-sizing:border-box!important;background:rgba(20,22,29,.42)!important;}
+  html body.mh-demo-active :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay){padding-top:62px!important;}
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet,html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.settings-shell{
+    width:min(1000px,100%)!important;max-width:none!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:100%!important;
+    margin:0!important;border-radius:28px!important;border:1px solid #eceef2!important;
+    box-shadow:0 30px 80px -24px rgba(20,22,28,.35)!important;overflow-y:auto!important;
+    padding:26px 30px 24px!important;box-sizing:border-box!important;transform:none!important;animation:none!important;}
+  /* forms & small pages */
+  html body :is(#overlay,#sellOverlay,#rateAddOverlay,#shopSetupOverlay,#appLockSetupOverlay,#cropOverlay,#imeiScanOverlay)>.sheet{width:min(680px,100%)!important;}
+  html body :is(#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#expensesOverlay,#customerTimeAnalyticsOverlay)>.sheet{width:min(780px,100%)!important;}
+  html body :is(#settingsOverlay)>.settings-shell{width:min(780px,100%)!important;}
+  html body #overlay>.sheet,html body #expensesOverlay>.sheet,html body #sellOverlay>.sheet{min-height:min(560px,100%)!important;}
+  html body .sheet-handle{display:none!important;}
+  html body .menu-safe-close,html body .safe-page-close{display:none!important;}
+  /* bottom action bars stay inside the card */
+  html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOverlay,#imeiScanOverlay,#adminShopsOverlay,#dashboardOverlay,#reportsOverlay,#analyticsOverlay,#customerTimeAnalyticsOverlay,#expensesOverlay,#contactsOverlay,#rateBookOverlay,#rateAddOverlay,#settingsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#waSharePreviewOverlay,#shopSetupOverlay,#appLockSetupOverlay)>.sheet .sheet-actions{position:sticky;bottom:-24px;background:#fff;padding:12px 0 6px;}
+}
+
+/* welcome / login */
+html body #accountOverlay{background:radial-gradient(900px 520px at 85% 8%,#fdeef0 0%,rgba(253,238,240,0) 60%),#f4f5f8!important;}
+html body #accountOverlay .account-shell{background:#fff!important;border:1px solid #eceef2!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(20,22,28,.25)!important;}
+html body .auth-card{border-radius:24px!important;}
+html body .auth-card input{border-radius:14px!important;height:50px;}
+html body .auth-primary,html body .auth-card .btn-primary{height:54px;border-radius:16px!important;font-weight:800!important;box-shadow:0 14px 28px rgba(227,24,42,.28)!important;}
+@media(min-width:1000px){
+  html body #accountOverlay{padding:32px!important;align-items:center!important;justify-content:center!important;}
+  html body #accountOverlay>.account-shell{width:min(520px,100%)!important;padding:30px 34px!important;max-height:100%!important;}
+  html body #accountOverlay>.account-shell::before{content:"Mobile Hisab";display:block;font-size:34px;font-weight:900;letter-spacing:-.06em;color:#14161c;text-align:center;margin:0 0 4px;}
+}
+</style>
+
+<style id="lelo-pages-match-2">
+@media(min-width:1000px){
+  html body #overlay#overlay>.sheet,html body #sellOverlay#sellOverlay>.sheet{width:min(680px,100%)!important;max-width:680px!important;height:auto!important;min-height:0!important;border-radius:28px!important;border:1px solid #eceef2!important;padding:26px 30px 24px!important;}
+  /* welcome / login: brand on the left, card on the right */
+  html body #accountOverlay>.account-shell:has(#accountLoggedOutView:not([style*="none"])){width:min(1020px,100%)!important;max-width:1020px!important;height:auto!important;min-height:0!important;padding:0!important;overflow:hidden!important;}
+  html body #accountOverlay>.account-shell:has(#accountLoggedOutView:not([style*="none"]))::before{display:none!important;}
+  html body #accountOverlay .auth-content{padding:0!important;}
+  html body #accountOverlay #accountLoggedOutView:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,460px);grid-template-rows:auto 1fr;column-gap:0;align-items:stretch;min-height:540px;background:linear-gradient(100deg,#fff 0%,#fdeef0 100%) left top/calc(100% - 460px) 100% no-repeat,#fff;}
+  html body #accountOverlay #accountLoggedOutView .auth-language-row{grid-column:1;grid-row:1;padding:26px 40px 0;background:transparent!important;justify-content:flex-start;width:100%!important;max-width:none!important;margin:0!important;}
+  html body #accountOverlay #accountLoggedOutView .auth-brand{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:10px 40px 50px;background:transparent!important;}
+  html body #accountOverlay #accountLoggedOutView .auth-logo{width:84px!important;height:84px!important;margin:0 0 22px!important;}
+  html body #accountOverlay #accountLoggedOutView .auth-brand h2{font-size:clamp(34px,3.4vw,46px)!important;line-height:1.05!important;font-weight:900!important;letter-spacing:-.045em!important;margin:0 0 12px!important;color:#14161c!important;text-align:left!important;}
+  html body #accountOverlay #accountLoggedOutView .auth-brand p{font-size:16px!important;line-height:1.6!important;color:#6a6f7c!important;max-width:440px;text-align:left!important;white-space:pre-line;}
+  html body #accountOverlay #accountLoggedOutView .auth-card{grid-column:2;grid-row:1/span 2;margin:0!important;border:0!important;border-left:1px solid #eceef2!important;border-radius:0!important;box-shadow:none!important;padding:34px 38px!important;max-height:min(760px,calc(100vh - 64px));overflow-y:auto;}
+}
+</style>
 <script id="lelo-desktop-inject">
 (function(){
   try{
