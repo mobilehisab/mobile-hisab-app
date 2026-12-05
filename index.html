@@ -3326,7 +3326,11 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
       </header>
       <main id="personalScreenHost" style="height:calc(100% - 126px);overflow:auto;padding:17px 16px 26px;">
         <section class="personal-screen" data-personal-screen="home">
-          <div style="font-size:23px;font-weight:850;">Used Mobile Marketplace</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="font-size:23px;font-weight:850;">Used Mobile Marketplace</div>
+            <button type="button" id="marketplaceCloseX" aria-label="Close Marketplace" title="Close"
+              style="flex:0 0 40px;width:40px;height:40px;border:1px solid #e2e5eb;border-radius:50%;background:#fff;color:#191b22;font-size:25px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(20,25,35,.06);">×</button>
+          </div>
           <div style="opacity:.72;font-size:13px;margin-top:5px;">Apna pasandeeda used mobile dhoondein.</div>
           <div style="display:flex;gap:8px;margin:17px 0 15px;">
             <input id="marketSearchInput" type="search" placeholder="Brand ya model search karein" style="min-width:0;flex:1;padding:13px 14px;border-radius:12px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;">
@@ -15617,6 +15621,15 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
     root.querySelectorAll('.market-category-chip').forEach(function(btn){btn.addEventListener('click',function(){if(input)input.value=btn.getAttribute('data-query')||'';apply();});});
     var refresh=document.getElementById('marketRefreshButton');if(refresh)refresh.addEventListener('click',function(){window.startMarketplaceFeed(true);});
+    var closeX=document.getElementById('marketplaceCloseX');
+    if(closeX)closeX.addEventListener('click',function(){
+      var hub=document.getElementById('personalAccountHome');
+      if(hub)hub.style.setProperty('display','none','important');
+      var app=document.getElementById('app');
+      if(app){app.style.setProperty('display','block','important');app.style.setProperty('visibility','visible','important');}
+      document.body.style.overflow='';document.documentElement.style.overflow='';
+      var menu=document.getElementById('menuDropdown');if(menu)menu.classList.remove('show');
+    });
     root.querySelectorAll('[data-personal-tab="home"]').forEach(function(btn){btn.addEventListener('click',function(){window.startMarketplaceFeed();});});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
@@ -16080,7 +16093,8 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
    originalSave.apply(this,arguments);
    if(checkbox)checkbox.checked=false;
    if(!publish)return;
-   var changed=(Array.isArray(window.inventory)?window.inventory:[]).filter(function(e){return e&&e.id&&(!before.has(String(e.id))||String(e.id)===String(editing));});
+   var inventoryAfter=(typeof inventory!=='undefined' && Array.isArray(inventory))?inventory:(Array.isArray(window.inventory)?window.inventory:inventoryNow);
+    var changed=inventoryAfter.filter(function(e){return e&&e.id&&(!before.has(String(e.id))||String(e.id)===String(editing));});
    (async function(){
     var done=0;
     for(var i=0;i<changed.length;i++){
