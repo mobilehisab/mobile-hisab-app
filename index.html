@@ -3385,9 +3385,9 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
 <div id="shopMarketplaceManager" style="display:none;position:fixed;inset:0;z-index:12050;background:var(--bg,#111);color:var(--text,#fff);overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));">
   <div style="max-width:760px;margin:0 auto;">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-      <button type="button" id="shopMarketplaceBack" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 12px;font-size:18px;">←</button>
+      <button type="button" id="shopMarketplaceBack" aria-label="Close Marketplace Management" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 12px;font-size:18px;">←</button>
       <div style="min-width:0;flex:1;"><div style="font-size:22px;font-weight:850;">Marketplace</div><div style="font-size:12px;opacity:.7;">Apni shop ki public mobile listings manage karein</div></div>
-      <button type="button" id="shopMarketplaceRefresh" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 11px;">↻</button>
+      <button type="button" id="shopMarketplaceRefresh" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 11px;">↻</button><button type="button" id="shopMarketplaceCloseX" aria-label="Close Marketplace" style="width:38px;height:38px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:50%;font-size:22px;font-weight:800;">×</button>
     </div>
     <div id="shopMarketplaceSummary" style="padding:13px;border:1px solid var(--border,#555);border-radius:13px;background:var(--card,#222);font-size:13px;margin-bottom:14px;">Listings load ho rahi hain…</div>
     <div style="font-weight:800;margin:12px 0 9px;">Your inventory</div>
@@ -6573,7 +6573,7 @@ async function toggleMarketplaceDraft(entryId){
     showToast(enable?'Mobile marketplace par publish ho gaya.':'Public listing unpublish ho gayi.');
   }catch(err){
     console.error('Marketplace publish action failed',err);
-    showToast('Publish nahi ho saka. Firestore Rules aur internet connection check karein.');
+    showToast('Publish fail: '+String(err&&err.code||'unknown')+'. Firestore Rules/permission check karein.');
   }
 }
 
@@ -15589,14 +15589,15 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     var host=document.getElementById('marketplaceListingsFeed');
     if(!host)return;
     if(!window.firebase || !window.firebase.firestore){setStatus('Firebase marketplace service available nahi.');host.innerHTML='<div class="market-feed-message">Marketplace service connect nahi hai.</div>';return;}
-    if(!window.fbDb){setStatus('Account connection ka intezar hai…');return;}
+    var db=(typeof fbDb!=='undefined' && fbDb) ? fbDb : window.fbDb;
+    if(!db){setStatus('Account connection ka intezar hai…');return;}
     if(unsubscribe && !force){render();return;}
     if(unsubscribe){unsubscribe();unsubscribe=null;}
     host.innerHTML='<div class="market-feed-message">Public listings load ho rahi hain…</div>';
     setStatus('Public marketplace se listings load ho rahi hain…');
     try{
       // Simple equality query avoids requiring a composite Firestore index.
-      unsubscribe=window.fbDb.collection('marketplaceListings').where('listingStatus','==','available').limit(100).onSnapshot(function(snapshot){
+      unsubscribe=db.collection('marketplaceListings').where('listingStatus','==','available').limit(100).onSnapshot(function(snapshot){
         allListings=[];
         snapshot.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;if(d.listingStatus==='available')allListings.push(d);});
         render();
@@ -15661,6 +15662,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   function close(){panel.style.display='none';document.body.style.overflow='';}
   if(menuBtn)menuBtn.addEventListener('click',open);
   var back=document.getElementById('shopMarketplaceBack');if(back)back.addEventListener('click',close);
+  var closeX=document.getElementById('shopMarketplaceCloseX');if(closeX)closeX.addEventListener('click',close);
   var refresh=document.getElementById('shopMarketplaceRefresh');if(refresh)refresh.addEventListener('click',function(){if(typeof syncMarketplaceListingsToCloud==='function')syncMarketplaceListingsToCloud().catch(function(){});render();});
   if(search)search.addEventListener('input',render);
   if(host)host.addEventListener('click',async function(ev){
@@ -16072,7 +16074,8 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   window.saveEntry=function(){
    var checkbox=document.getElementById('entryMarketplacePublishCheck');
    var publish=!!(checkbox&&checkbox.checked&&typeof userRole!=='undefined'&&userRole==='shop'&&!(typeof isAdminShopView==='function'&&isAdminShopView()));
-   var before=new Set((Array.isArray(window.inventory)?window.inventory:[]).map(function(x){return String(x.id);}));
+   var inventoryNow=(typeof inventory!=='undefined' && Array.isArray(inventory))?inventory:(Array.isArray(window.inventory)?window.inventory:[]);
+   var before=new Set(inventoryNow.map(function(x){return String(x.id);}));
    var editing=typeof editingId!=='undefined'?editingId:null;
    originalSave.apply(this,arguments);
    if(checkbox)checkbox.checked=false;
@@ -16094,17 +16097,19 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
  function ensureProfile(){
   if(document.getElementById('publicShopProfilePanel'))return;
   var panel=document.createElement('section');panel.id='publicShopProfilePanel';panel.style.cssText='display:none;position:fixed;inset:0;z-index:13000;background:var(--bg,#111);color:var(--text,#fff);overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));';
-  panel.innerHTML='<div style="max-width:900px;margin:0 auto;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><button id="publicShopProfileBack" type="button" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 13px;font-size:18px;">←</button><div style="min-width:0;flex:1;"><div id="publicShopProfileName" style="font-size:22px;font-weight:850;">Shop</div><div id="publicShopProfileCity" style="font-size:12px;opacity:.7;"></div></div></div><div id="publicShopProfileCount" style="font-size:13px;opacity:.75;margin-bottom:12px;"></div><div id="publicShopProfileListings" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;"></div></div>';
+  panel.innerHTML='<div style="max-width:900px;margin:0 auto;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><button id="publicShopProfileBack" type="button" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 13px;font-size:18px;">←</button><div style="min-width:0;flex:1;"><div id="publicShopProfileName" style="font-size:22px;font-weight:850;">Shop</div><div id="publicShopProfileCity" style="font-size:12px;opacity:.7;"></div></div><button id="publicShopProfileCloseX" type="button" aria-label="Close shop profile" style="width:38px;height:38px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:50%;font-size:22px;font-weight:800;">×</button></div><div id="publicShopProfileCount" style="font-size:13px;opacity:.75;margin-bottom:12px;"></div><div id="publicShopProfileListings" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;"></div></div>';
   document.body.appendChild(panel);
   document.getElementById('publicShopProfileBack').addEventListener('click',function(){panel.style.display='none';});
+  document.getElementById('publicShopProfileCloseX').addEventListener('click',function(){panel.style.display='none';});
  }
  async function openProfile(shopId,shopName,city){
   ensureProfile();var panel=document.getElementById('publicShopProfilePanel');panel.style.display='block';
   document.getElementById('publicShopProfileName').textContent=shopName||'Mobile Shop';document.getElementById('publicShopProfileCity').textContent=city||'';
   var host=document.getElementById('publicShopProfileListings');host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ke mobiles load ho rahe hain…</div>';
-  if(!window.fbDb||!shopId){host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ki listings abhi available nahi.</div>';return;}
+  var db=(typeof fbDb!=='undefined' && fbDb) ? fbDb : window.fbDb;
+  if(!db||!shopId){host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ki listings abhi available nahi.</div>';return;}
   try{
-   var snap=await window.fbDb.collection('marketplaceListings').where('shopId','==',String(shopId)).where('listingStatus','==','available').limit(100).get();
+   var snap=await db.collection('marketplaceListings').where('shopId','==',String(shopId)).where('listingStatus','==','available').limit(100).get();
    var rows=[];snap.forEach(function(doc){var d=doc.data()||{};if(d.listingStatus==='available' && String(d.shopId||'')===String(shopId))rows.push(d);});
    rows=rows.filter(function(x){return Number(x.quantity||0)>0;});
    document.getElementById('publicShopProfileCount').textContent=rows.length+' available mobile(s)';
