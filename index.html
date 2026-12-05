@@ -15766,6 +15766,34 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 })();
 </script>
 
+
+<!-- Phase 13: detach platform hub from accountOverlay; its hidden ancestor caused the blank screen. -->
+<script id="phase13DetachPlatformHubFromAccountOverlay">
+(function(){
+  'use strict';
+  var hub=document.getElementById('personalAccountHome');
+  if(!hub) return;
+  if(hub.closest('#accountOverlay')) document.body.appendChild(hub);
+  hub.style.position='fixed'; hub.style.inset='0'; hub.style.width='100vw';
+  hub.style.height='100dvh'; hub.style.zIndex='2147483000'; hub.style.overflow='hidden';
+  var previousOpen=window.openMobileHisabPlatform;
+  window.openMobileHisabPlatform=function(tab){
+    if(hub.parentElement!==document.body) document.body.appendChild(hub);
+    if(typeof previousOpen==='function') previousOpen(tab);
+    else {
+      hub.style.display='block'; hub.style.visibility='visible'; hub.style.opacity='1';
+      hub.querySelectorAll('[data-personal-screen]').forEach(function(el){el.style.display=el.getAttribute('data-personal-screen')===(tab||'home')?'block':'none';});
+    }
+  };
+  document.addEventListener('click',function(ev){
+    var btn=ev.target&&ev.target.closest?ev.target.closest('#btnOpenPublicMarketplace,#btnOpenCommunity,#btnOpenChats'):null;
+    if(!btn) return;
+    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+    window.openMobileHisabPlatform(btn.id==='btnOpenCommunity'?'community':btn.id==='btnOpenChats'?'chats':'home');
+  },true);
+})();
+</script>
+
 </body>
 </html>
 
