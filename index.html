@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -15812,7 +15812,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
         photoHtml+
         (statusBadges?'<div class="badges">'+statusBadges+'</div>':'')+
         (specBadges?'<div class="badges spec-badges">'+specBadges+'</div>':'')+
-        '<div class="marketplace-public-shop"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'">🏪 '+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(pub.quantity)+' pcs</span></div>'+(window.mhChatBtnHtml?window.mhChatBtnHtml(x):'')+
+        '<div class="marketplace-public-shop"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'"><span class="mh-av">'+esc(String(x.shopName||'S').trim().charAt(0).toUpperCase())+'</span>'+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(pub.quantity)+' pcs</span></div>'+(window.mhChatBtnHtml?window.mhChatBtnHtml(x):'')+
       '</article>';
     }).join('');
   }
@@ -16345,7 +16345,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
  // Add a public shop profile page in the marketplace shell.
  function ensureProfile(){
   if(document.getElementById('publicShopProfilePanel'))return;
-  var panel=document.createElement('section');panel.id='publicShopProfilePanel';panel.style.cssText='display:none;position:fixed;inset:0;z-index:13000;background:var(--bg,#111);color:var(--text,#fff);overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));';
+  var panel=document.createElement('section');panel.id='publicShopProfilePanel';panel.style.cssText='display:none;position:fixed;inset:0;z-index:2147483500;background:var(--bg,#111);color:var(--text,#fff);overflow:auto;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));';
   panel.innerHTML='<div style="max-width:900px;margin:0 auto;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><button id="publicShopProfileBack" type="button" style="border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:10px;padding:9px 13px;font-size:18px;">←</button><div style="min-width:0;flex:1;"><div id="publicShopProfileName" style="font-size:22px;font-weight:850;">Shop</div><div id="publicShopProfileCity" style="font-size:12px;opacity:.7;"></div></div><button id="publicShopProfileCloseX" type="button" aria-label="Close shop profile" style="width:38px;height:38px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;border-radius:50%;font-size:22px;font-weight:800;">×</button></div><div id="publicShopProfileCount" style="font-size:13px;opacity:.75;margin-bottom:12px;"></div><div id="publicShopProfileListings" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;"></div></div>';
   document.body.appendChild(panel);
   document.getElementById('publicShopProfileBack').addEventListener('click',function(){panel.style.display='none';});
@@ -16354,6 +16354,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
  async function openProfile(shopId,shopName,city){
   ensureProfile();var panel=document.getElementById('publicShopProfilePanel');panel.style.display='block';
   document.getElementById('publicShopProfileName').textContent=shopName||'Mobile Shop';document.getElementById('publicShopProfileCity').textContent=city||'';
+  try{if(window.mhProfileChat)window.mhProfileChat(shopId,shopName);}catch(e){}
   var host=document.getElementById('publicShopProfileListings');host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ke mobiles load ho rahe hain…</div>';
   var db=(typeof fbDb!=='undefined' && fbDb) ? fbDb : window.fbDb;
   if(!db||!shopId){host.innerHTML='<div style="opacity:.7;padding:18px;">Shop ki listings abhi available nahi.</div>';return;}
@@ -16414,7 +16415,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
    try{if(typeof window.enforceAppLock==='function'&&typeof window.appLockConfig!=='undefined')window.enforceAppLock();}catch(e){}
  }
  document.addEventListener('click',function(ev){
-   var close=ev.target&&ev.target.closest?ev.target.closest('#platformHubClose,#marketplaceCloseX,.hub-close-x,#publicShopProfileCloseX,#publicShopProfileBack,#shopMarketplaceCloseX,#shopMarketplaceBack'):null;
+   var close=ev.target&&ev.target.closest?ev.target.closest('#platformHubClose,#marketplaceCloseX,.hub-close-x,#shopMarketplaceCloseX,#shopMarketplaceBack'):null;
    if(!close)return;
    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
    restoreBusinessApp();
@@ -16520,13 +16521,22 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 .mh-pa{display:flex;gap:6px;flex-wrap:wrap}.mh-pa button{border:1px solid var(--border,#d8dce3);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-weight:700}
 .mh-cms{margin-top:10px;border-top:1px solid var(--border,#d8dce3);padding-top:8px}.mh-cm{margin:6px 0;font-size:13px;overflow-wrap:anywhere}.mh-cm button{border:0;background:transparent;color:#d33}
 .mh-soc-empty{text-align:center;opacity:.7;padding:26px 10px}
+.mh-focus{outline:2px solid var(--accent,#ed1c24)}
+.mh-lnk{border:0;background:transparent;color:var(--accent,#ed1c24);font-weight:700}
+.mh-ntrow{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--border,#d8dce3);background:transparent;color:inherit;padding:8px 0;font-size:13px}
 .mh-chat-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:1px solid var(--border,#d8dce3);border-radius:12px;background:var(--card,#fff);color:inherit}
 .mh-chat-row span{grid-column:1/3;opacity:.7;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mh-chat-row small{opacity:.6}
 .mh-chat-btn{margin-top:8px;width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;background:var(--accent,#ed1c24);color:#fff}
+.mh-av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent,#ed1c24);color:#fff;font-weight:800;font-size:13px;margin-right:8px;vertical-align:middle}
+.personal-nav-button{position:relative}
+.mh-badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#e11d2e;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;font-style:normal}
+#btnOpenChats .mh-badge,#btnOpenCommunity .mh-badge{position:static;display:inline-block;margin-left:8px}
+.mh-un{background:#e11d2e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-style:normal;margin-left:6px}
 #mhThread{display:none;position:fixed;inset:0;z-index:2147483600;flex-direction:column;background:var(--bg,#fff);color:var(--text,#191b22);padding-top:env(safe-area-inset-top,0px)}
 .mh-th-h{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border,#d8dce3)}.mh-th-h button{border:0;background:transparent;color:inherit;font-size:24px}
 #mhThMsgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.mh-msg{max-width:80%;align-self:flex-start;background:rgba(127,127,127,.16);border-radius:14px;padding:8px 12px}.mh-msg.me{align-self:flex-end;background:var(--accent,#ed1c24);color:#fff}.mh-msg span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.mh-msg small{opacity:.65;font-size:10px}
+.mh-msg{max-width:80%;align-self:flex-start;background:rgba(127,127,127,.16);border-radius:14px;padding:8px 12px}.mh-msg.me{align-self:flex-end;background:var(--accent,#ed1c24);color:#fff}.mh-msg span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.mh-msg small{opacity:.8;font-size:10px}
+.tk{font-style:normal;font-size:11px;margin-left:3px}.tk.s{color:#7fe3ff;font-weight:800}
 .mh-th-f{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border,#d8dce3)}
 </style>
 <script id="phase33-social">
@@ -16542,20 +16552,31 @@ function toast(m){if(typeof showToast==='function')showToast(m);}
 function FV(){return firebase.firestore.FieldValue;}
 function ago(t){var s=Math.max(1,Math.round((Date.now()-t)/1000));if(s<60)return 'abhi';if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return Math.floor(s/3600)+' ghante';return Math.floor(s/86400)+' din';}
 function fail(p){return function(e){toast(p+(e&&e.code?(': '+e.code):''));};}
+function noop(){}
 
-var seenUid='',postsUnsub=null,chatsUnsub=null,posts=[],chatList=[],openCm={},cmCache={},drafts={},thread=null;
-function accountCheck(){var u=U(),id=u?u.uid:'';if(id===seenUid)return;seenUid=id;
-  if(postsUnsub){postsUnsub();postsUnsub=null;}if(chatsUnsub){chatsUnsub();chatsUnsub=null;}
-  posts=[];chatList=[];var c=$('communityRoot');if(c)c.innerHTML='';}
+var seenUid='',postsUnsub=null,chatsUnsub=null,notifUnsub=null,posts=[],chatList=[],notifs=[],openCm={},cmCache={},drafts={},thread=null,shared=null,focusId='',notified={},chatsReady=false,notifReady=false,pendingPost=null;
+try{var q=new URLSearchParams(location.search).get('post');if(q&&/^[A-Za-z0-9]{8,40}$/.test(q))pendingPost=q;}catch(e){}
+
+function setBadge(kind,n){
+  var sel=kind==='chats'?'[data-personal-tab="chats"],#btnOpenChats':'[data-personal-tab="community"],#btnOpenCommunity';
+  document.querySelectorAll(sel).forEach(function(el){var b=el.querySelector('.mh-badge');if(!b){b=document.createElement('b');b.className='mh-badge';el.appendChild(b);}b.textContent=n>99?'99+':n;b.style.display=n>0?'':'none';});
+}
+function accountCheck(){
+  var u=U(),id=u?u.uid:'';if(id===seenUid)return;seenUid=id;
+  [postsUnsub,chatsUnsub,notifUnsub].forEach(function(f){if(f)f();});postsUnsub=chatsUnsub=notifUnsub=null;
+  posts=[];chatList=[];notifs=[];shared=null;notified={};chatsReady=notifReady=false;
+  var c=$('communityRoot');if(c)c.innerHTML='';setBadge('chats',0);setBadge('community',0);
+}
 
 /* ---------------- Community ---------------- */
 function communityRender(){
   accountCheck();var root=$('communityRoot');if(!root)return;
   if(!U()||!D()){root.innerHTML='<div class="mh-soc-empty">Community ke liye login zaroori hai.</div>';return;}
   if(!$('mhPostText')){
-    root.innerHTML='<div class="mh-card"><textarea id="mhPostText" maxlength="1000" rows="3" placeholder="Kuch share karein… (mobile, rate, sawal)"></textarea><div class="mh-row"><small id="mhPostCount">0/1000</small><button type="button" id="mhPostBtn" class="mh-primary">Post</button></div></div><div id="mhPosts"><div class="mh-soc-empty">Load ho raha hai…</div></div>';
+    root.innerHTML='<div id="mhNotifs"></div><div class="mh-card"><textarea id="mhPostText" maxlength="1000" rows="3" placeholder="Kuch share karein… (mobile, rate, sawal)"></textarea><div class="mh-row"><small id="mhPostCount">0/1000</small><button type="button" id="mhPostBtn" class="mh-primary">Post</button></div></div><div id="mhPosts"><div class="mh-soc-empty">Load ho raha hai…</div></div>';
     $('mhPostText').addEventListener('input',function(){$('mhPostCount').textContent=this.value.length+'/1000';});
     $('mhPostBtn').addEventListener('click',publishPost);
+    drawNotifBar();
   }
   if(!root.__mh){root.__mh=1;root.addEventListener('click',postClick);}
   if(!postsUnsub){
@@ -16571,18 +16592,20 @@ function publishPost(){
    .then(function(){t.value='';$('mhPostCount').textContent='0/1000';toast('Post ho gayi.');})
    .catch(fail('Post nahi ho saki')).then(function(){b.disabled=false;});
 }
+function findPost(id){return posts.filter(function(x){return x.id===id;})[0]||(shared&&shared.id===id?shared:null);}
 function drawPosts(){
   var h=$('mhPosts');if(!h||!U())return;
   h.querySelectorAll('.mh-cin').forEach(function(i){drafts[i.dataset.pid]=i.value;});
-  if(!posts.length){h.innerHTML='<div class="mh-soc-empty">Abhi koi post nahi. Pehli post aap karein!</div>';return;}
+  var list=posts;if(shared&&!posts.some(function(x){return x.id===shared.id;}))list=[shared].concat(posts);
+  if(!list.length){h.innerHTML='<div class="mh-soc-empty">Abhi koi post nahi. Pehli post aap karein!</div>';return;}
   var uid=U().uid,adm=role()==='admin';
-  h.innerHTML=posts.map(function(p){
+  h.innerHTML=list.map(function(p){
     var liked=(p.likedBy||[]).indexOf(uid)!==-1,n=(p.likedBy||[]).length,cm='';
     if(openCm[p.id]){
       cm='<div class="mh-cms">'+((cmCache[p.id]||[]).map(function(c){return '<div class="mh-cm"><b>'+esc(c.name)+'</b> '+esc(c.text)+' <small>'+ago(c.at||0)+'</small>'+((c.uid===uid||adm)?' <button type="button" data-act="dcm" data-pid="'+p.id+'" data-cid="'+c.id+'">✕</button>':'')+'</div>';}).join('')||'<small>Abhi koi comment nahi.</small>')+
          '<div class="mh-row"><input class="mh-cin" data-pid="'+p.id+'" maxlength="500" placeholder="Comment likhein…" value="'+esc(drafts[p.id]||'')+'"><button type="button" class="mh-primary" data-act="cmsend" data-pid="'+p.id+'">Send</button></div></div>';
     }
-    return '<article class="mh-card"><div class="mh-ph"><b>'+esc(p.authorName||'User')+'</b><small>'+esc(p.authorRole||'')+' · '+ago(p.at||0)+'</small></div><div class="mh-pt">'+esc(p.text)+'</div><div class="mh-pa">'+
+    return '<article id="post-'+p.id+'" class="mh-card'+(p.id===focusId?' mh-focus':'')+'"><div class="mh-ph"><b>'+esc(p.authorName||'User')+'</b><small>'+esc(p.authorRole||'')+' · '+ago(p.at||0)+'</small></div><div class="mh-pt">'+esc(p.text)+'</div><div class="mh-pa">'+
       '<button type="button" data-act="like" data-pid="'+p.id+'">'+(liked?'♥':'♡')+' '+n+'</button>'+
       '<button type="button" data-act="cm" data-pid="'+p.id+'">💬 '+(p.commentCount||0)+'</button>'+
       '<button type="button" data-act="share" data-pid="'+p.id+'">↗ Share</button>'+
@@ -16594,53 +16617,114 @@ function loadComments(pid){
     var a=[];s.forEach(function(d){var c=d.data()||{};c.id=d.id;a.push(c);});cmCache[pid]=a;drawPosts();
   }).catch(fail('Comments load nahi hue'));
 }
+function reloadShared(pid){
+  if(!shared||shared.id!==pid||posts.some(function(x){return x.id===pid;}))return;
+  D().collection('communityPosts').doc(pid).get().then(function(s){if(s.exists){var x=s.data()||{};x.id=s.id;shared=x;drawPosts();}}).catch(noop);
+}
+function focusPost(pid,scroll){
+  var d=D();if(!d)return;focusId=pid;openCm[pid]=true;loadComments(pid);
+  var go=function(){setTimeout(function(){var el=$('post-'+pid);if(el&&scroll)el.scrollIntoView({behavior:'smooth',block:'center'});},150);};
+  if(posts.some(function(x){return x.id===pid;})){drawPosts();go();return;}
+  d.collection('communityPosts').doc(pid).get().then(function(s){
+    if(!s.exists){toast('Ye post ab available nahi.');return;}
+    var x=s.data()||{};x.id=s.id;shared=x;drawPosts();go();
+  }).catch(fail('Post nahi khuli'));
+}
 function postClick(ev){
-  var b=ev.target.closest&&ev.target.closest('[data-act]');if(!b)return;
   var u=U(),d=D();if(!u||!d)return;
-  var act=b.dataset.act,pid=b.dataset.pid,ref=d.collection('communityPosts').doc(pid);
-  var p=posts.filter(function(x){return x.id===pid;})[0];
+  var nb=ev.target.closest&&ev.target.closest('[data-nopen],[data-nall]');
+  if(nb){
+    var col=d.collection('socialNotifs').doc(u.uid).collection('items');
+    if(nb.dataset.nall){notifs.forEach(function(n){col.doc(n.id).update({read:true}).catch(noop);});}
+    else{col.doc(nb.dataset.nopen).update({read:true}).catch(noop);focusPost(nb.dataset.pid,true);}
+    return;
+  }
+  var b=ev.target.closest&&ev.target.closest('[data-act]');if(!b)return;
+  var act=b.dataset.act,pid=b.dataset.pid,ref=d.collection('communityPosts').doc(pid),p=findPost(pid);
   if(act==='like'&&p){
     var liked=(p.likedBy||[]).indexOf(u.uid)!==-1;
-    ref.update({likedBy:liked?FV().arrayRemove(u.uid):FV().arrayUnion(u.uid)}).catch(fail('Like nahi hua'));
+    ref.update({likedBy:liked?FV().arrayRemove(u.uid):FV().arrayUnion(u.uid)}).then(function(){reloadShared(pid);}).catch(fail('Like nahi hua'));
   }else if(act==='cm'){
     openCm[pid]=!openCm[pid];if(openCm[pid])loadComments(pid);else drawPosts();
   }else if(act==='cmsend'){
     var inp=$('mhPosts').querySelector('.mh-cin[data-pid="'+pid+'"]'),txt=inp?inp.value.trim():'';if(!txt)return;
     b.disabled=true;
     ref.collection('comments').add({uid:u.uid,name:myName(),text:txt.slice(0,500),at:Date.now()})
-      .then(function(){drafts[pid]='';return ref.update({commentCount:FV().increment(1)});})
-      .then(function(){return loadComments(pid);}).catch(fail('Comment nahi hua')).then(function(){b.disabled=false;});
+      .then(function(){
+        drafts[pid]='';
+        if(p&&p.ownerUid&&p.ownerUid!==u.uid)d.collection('socialNotifs').doc(p.ownerUid).collection('items').add({type:'comment',postId:pid,from:u.uid,fromName:myName(),text:txt.slice(0,80),at:Date.now(),read:false}).catch(noop);
+        return ref.update({commentCount:FV().increment(1)});
+      })
+      .then(function(){reloadShared(pid);return loadComments(pid);}).catch(fail('Comment nahi hua')).then(function(){b.disabled=false;});
   }else if(act==='dcm'){
     ref.collection('comments').doc(b.dataset.cid).delete().then(function(){return ref.update({commentCount:FV().increment(-1)});})
-      .then(function(){return loadComments(pid);}).catch(fail('Delete nahi hua'));
+      .then(function(){reloadShared(pid);return loadComments(pid);}).catch(fail('Delete nahi hua'));
   }else if(act==='share'&&p){
-    var t=(p.authorName||'')+': '+String(p.text||'').slice(0,300)+'\n— Mobile Hisab Community';
-    if(navigator.share)navigator.share({text:t}).catch(function(){});
-    else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Post copy ho gayi.');});
+    var link=location.origin+location.pathname+'?post='+pid;
+    var t=(p.authorName||'Koi')+' ne Mobile Hisab ki Community mein post ki:\n"'+String(p.text||'').slice(0,200)+'"\n\n👉 Dekhne ke liye link kholein:\n'+link;
+    if(navigator.share)navigator.share({text:t}).catch(noop);
+    else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Post ka link copy ho gaya.');});
   }else if(act==='del'){
-    if(confirm('Ye post delete kar dein?'))ref.delete().then(function(){toast('Post delete ho gayi.');}).catch(fail('Delete nahi hui'));
+    if(confirm('Ye post delete kar dein?'))ref.delete().then(function(){if(shared&&shared.id===pid)shared=null;drawPosts();toast('Post delete ho gayi.');}).catch(fail('Delete nahi hui'));
   }
+}
+function drawNotifBar(){
+  var h=$('mhNotifs');if(!h)return;
+  if(!notifs.length){h.innerHTML='';return;}
+  h.innerHTML='<div class="mh-card"><div class="mh-row" style="margin:0 0 6px"><b>🔔 '+notifs.length+' naye comment</b><button type="button" class="mh-lnk" data-nall="1">Sab read</button></div>'+
+    notifs.slice(0,5).map(function(n){return '<button type="button" class="mh-ntrow" data-nopen="'+esc(n.id)+'" data-pid="'+esc(n.postId)+'"><b>'+esc(n.fromName)+'</b> ne comment kiya: '+esc(n.text)+'</button>';}).join('')+'</div>';
+}
+function startNotifs(){
+  var u=U(),d=D();if(!u||!d||notifUnsub)return;
+  notifUnsub=d.collection('socialNotifs').doc(u.uid).collection('items').where('read','==',false).onSnapshot(function(s){
+    var first=!notifReady;notifReady=true;notifs=[];
+    s.forEach(function(x){var n=x.data()||{};n.id=x.id;notifs.push(n);});
+    notifs.sort(function(a,b){return b.at-a.at;});
+    if(!first)s.docChanges().forEach(function(ch){if(ch.type==='added'){var n=ch.doc.data()||{};toast('💬 '+(n.fromName||'Kisi')+' ne aapki post par comment kiya');}});
+    setBadge('community',notifs.length);drawNotifBar();
+  },noop);
 }
 
 /* ---------------- Chats ---------------- */
+function otherOf(c){var uid=U()?U().uid:'';return (c.members||[]).filter(function(m){return m!==uid;})[0]||'';}
+function otherName(c){var o=otherOf(c);return (c.names&&c.names[o])||'User';}
+function markSeen(c){
+  var u=U(),d=D();if(!u||!d||!c||!c.lastAt)return;
+  var sn=(c.seen&&c.seen[u.uid])||0,un=(c.unread&&c.unread[u.uid])||0;
+  if(sn>=c.lastAt&&!un)return;
+  var o={};o['seen.'+u.uid]=Math.max(Date.now(),c.lastAt);o['unread.'+u.uid]=0;
+  d.collection('chats').doc(c.id).update(o).catch(noop);
+}
+function startChats(){
+  var u=U(),d=D();if(!u||!d||chatsUnsub)return;
+  chatsUnsub=d.collection('chats').where('members','array-contains',u.uid).onSnapshot(function(s){
+    var first=!chatsReady,total=0;chatsReady=true;chatList=[];
+    s.forEach(function(x){var c=x.data()||{};c.id=x.id;if(c.lastAt)chatList.push(c);});
+    chatList.sort(function(a,b){return b.lastAt-a.lastAt;});
+    chatList.forEach(function(c){
+      var un=(c.unread&&c.unread[u.uid])||0,isOpen=thread&&thread.cid===c.id;total+=un;
+      if(c.lastFrom!==u.uid){
+        if(c.lastAt>((c.delivered&&c.delivered[u.uid])||0)){var o={};o['delivered.'+u.uid]=Math.max(Date.now(),c.lastAt);d.collection('chats').doc(c.id).update(o).catch(noop);}
+        if(isOpen&&!document.hidden)markSeen(c);
+        else if(!first&&un>0&&c.lastAt>(notified[c.id]||0))toast('💬 '+otherName(c)+': '+String(c.lastMessage||'').slice(0,40));
+      }
+      notified[c.id]=Math.max(notified[c.id]||0,c.lastAt);
+    });
+    setBadge('chats',total);drawChats();if(thread&&thread.lastSnap)drawMsgs(thread.lastSnap);
+  },function(e){var r=$('chatsRoot');if(r)r.innerHTML='<div class="mh-soc-empty">Chats load nahi hui ('+esc(e.code||'')+'). Firestore Rules check karein.</div>';});
+}
 function chatsRender(){
-  accountCheck();var root=$('chatsRoot');if(!root)return;var u=U(),d=D();
-  if(!u||!d){root.innerHTML='<div class="mh-soc-empty">Chats ke liye login zaroori hai.</div>';return;}
+  accountCheck();var root=$('chatsRoot');if(!root)return;
+  if(!U()||!D()){root.innerHTML='<div class="mh-soc-empty">Chats ke liye login zaroori hai.</div>';return;}
   if(!root.__mh){root.__mh=1;root.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-chat-open]');if(b)openThread(b.dataset.chatOpen,b.dataset.name,'');});}
-  if(!chatsUnsub){
-    chatsUnsub=d.collection('chats').where('members','array-contains',u.uid).onSnapshot(function(s){
-      chatList=[];s.forEach(function(x){var c=x.data()||{};c.id=x.id;if(c.lastAt)chatList.push(c);});
-      chatList.sort(function(a,b){return b.lastAt-a.lastAt;});drawChats();
-    },function(e){root.innerHTML='<div class="mh-soc-empty">Chats load nahi hui ('+esc(e.code||'')+'). Firestore Rules check karein.</div>';});
-  }
-  drawChats();
+  startChats();drawChats();
 }
 function drawChats(){
   var root=$('chatsRoot');if(!root||!U())return;var uid=U().uid;
   if(!chatList.length){root.innerHTML='<div class="mh-soc-empty">Abhi koi conversation nahi.<br><small>Marketplace mein kisi mobile par “💬 Chat” dabayein.</small></div>';return;}
   root.innerHTML=chatList.map(function(c){
-    var other=(c.members||[]).filter(function(m){return m!==uid;})[0]||'',nm=(c.names&&c.names[other])||'User';
-    return '<button type="button" class="mh-chat-row" data-chat-open="'+esc(other)+'" data-name="'+esc(nm)+'"><b>'+esc(nm)+'</b><small>'+ago(c.lastAt)+'</small><span>'+(c.lastFrom===uid?'Aap: ':'')+esc(c.lastMessage||'')+'</span></button>';
+    var un=(c.unread&&c.unread[uid])||0;
+    return '<button type="button" class="mh-chat-row" data-chat-open="'+esc(otherOf(c))+'" data-name="'+esc(otherName(c))+'"><b>'+esc(otherName(c))+(un?'<em class="mh-un">'+un+'</em>':'')+'</b><small>'+ago(c.lastAt)+'</small><span>'+(c.lastFrom===uid?'Aap: ':'')+esc(c.lastMessage||'')+'</span></button>';
   }).join('');
 }
 function ensureThreadUI(){
@@ -16654,23 +16738,30 @@ function ensureThreadUI(){
 }
 function closeThread(){if(thread&&thread.unsub)thread.unsub();thread=null;var el=$('mhThread');if(el)el.style.display='none';}
 function drawMsgs(s){
-  var box=$('mhThMsgs'),uid=U()?U().uid:'',h='';if(!box)return;
-  s.forEach(function(x){var m=x.data()||{};h+='<div class="mh-msg'+(m.from===uid?' me':'')+'"><span>'+esc(m.text)+'</span><small>'+ago(m.at||0)+'</small></div>';});
+  var box=$('mhThMsgs'),u=U();if(!box||!u||!s||!thread)return;
+  var c=chatList.filter(function(x){return x.id===thread.cid;})[0]||{},o=thread.other;
+  var sa=(c.seen&&c.seen[o])||0,da=(c.delivered&&c.delivered[o])||0,h='';
+  s.forEach(function(x){
+    var m=x.data()||{},mine=m.from===u.uid,tk='';
+    if(mine)tk=x.metadata.hasPendingWrites?'<i class="tk">🕓</i>':(m.at<=sa?'<i class="tk s">✓✓</i>':(m.at<=da?'<i class="tk">✓✓</i>':'<i class="tk">✓</i>'));
+    h+='<div class="mh-msg'+(mine?' me':'')+'"><span>'+esc(m.text)+'</span><small>'+ago(m.at||0)+' '+tk+'</small></div>';
+  });
   box.innerHTML=h||'<div class="mh-soc-empty">Pehla message bhejein.</div>';box.scrollTop=box.scrollHeight;
 }
-function openThread(otherUid,otherName,title){
+function openThread(otherUid,name,title){
   var u=U(),d=D();
   if(!u||!d){toast('Chat ke liye login zaroori hai.');return;}
   if(!otherUid||otherUid===u.uid){toast('Is listing par chat nahi ho sakti.');return;}
   ensureThreadUI();closeThread();
-  var cid=[u.uid,otherUid].sort().join('_'),names={};names[u.uid]=myName();names[otherUid]=otherName||'User';
-  var ref=d.collection('chats').doc(cid),t={cid:cid,ref:ref};thread=t;
+  var cid=[u.uid,otherUid].sort().join('_'),names={};names[u.uid]=myName();names[otherUid]=name||'User';
+  var ref=d.collection('chats').doc(cid),t={cid:cid,ref:ref,other:otherUid,lastSnap:null};thread=t;
   t.ready=ref.set({members:[u.uid,otherUid].sort(),names:names},{merge:true});
   t.ready.then(function(){
     if(thread!==t)return;
-    t.unsub=ref.collection('messages').orderBy('at').limitToLast(100).onSnapshot(drawMsgs,fail('Messages load nahi hue'));
+    t.unsub=ref.collection('messages').orderBy('at').limitToLast(100).onSnapshot({includeMetadataChanges:true},function(s){t.lastSnap=s;drawMsgs(s);},fail('Messages load nahi hue'));
+    markSeen(chatList.filter(function(x){return x.id===cid;})[0]);
   }).catch(fail('Chat nahi khul saki'));
-  $('mhThTitle').textContent=otherName||'Chat';$('mhThMsgs').innerHTML='';
+  $('mhThTitle').textContent=name||'Chat';$('mhThMsgs').innerHTML='';
   $('mhThInput').value=title?('Salam, mujhe "'+title+'" ke baare mein poochna tha.'):'';
   $('mhThread').style.display='flex';
 }
@@ -16678,27 +16769,44 @@ function sendMsg(){
   var t=thread,u=U(),inp=$('mhThInput');if(!t||!u)return;
   var txt=inp.value.trim();if(!txt)return;inp.value='';
   t.ready.then(function(){
-    var now=Date.now();
-    return t.ref.collection('messages').add({from:u.uid,text:txt.slice(0,1000),at:now})
-      .then(function(){return t.ref.update({lastMessage:txt.slice(0,80),lastAt:now,lastFrom:u.uid});});
+    var now=Date.now(),o={lastMessage:txt.slice(0,80),lastAt:now,lastFrom:u.uid};o['unread.'+t.other]=FV().increment(1);
+    return t.ref.collection('messages').add({from:u.uid,text:txt.slice(0,1000),at:now}).then(function(){return t.ref.update(o);});
   }).catch(function(e){inp.value=txt;fail('Message nahi gaya')(e);});
 }
 window.mhChatBtnHtml=function(x){
   var u=U(),uid=x&&(x.ownerUid||x.shopId);if(!uid||(u&&u.uid===uid))return '';
   return '<button type="button" class="mh-chat-btn" data-chat-uid="'+esc(uid)+'" data-chat-name="'+esc(x.shopName||'Seller')+'" data-chat-title="'+esc(((x.brand||'')+' '+(x.model||'')).trim())+'">💬 Chat with seller</button>';
 };
+window.mhProfileChat=function(uid,name){
+  var city=$('publicShopProfileCity');if(!city||!city.parentNode)return;
+  var b=$('mhProfileChat');
+  if(!b){b=document.createElement('button');b.id='mhProfileChat';b.type='button';b.className='mh-chat-btn';b.style.maxWidth='260px';b.textContent='💬 Chat with shop';city.parentNode.appendChild(b);}
+  b.style.display=(!uid||(U()&&U().uid===uid))?'none':'';b.dataset.chatUid=uid||'';b.dataset.chatName=name||'Shop';b.dataset.chatTitle='';
+};
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('.mh-chat-btn');if(!b)return;
   ev.preventDefault();ev.stopPropagation();openThread(b.dataset.chatUid,b.dataset.chatName,b.dataset.chatTitle);
 },true);
 
-/* Render a screen whenever its tab is shown. */
 [['community',communityRender],['chats',chatsRender]].forEach(function(p){
   var el=document.querySelector('[data-personal-screen="'+p[0]+'"]');if(!el)return;
   new MutationObserver(function(){if(el.style.display!=='none')p[1]();}).observe(el,{attributes:true,attributeFilter:['style']});
 });
+
+/* Background: unread badges, delivery ticks, comment alerts, and shared-post links. */
+setInterval(function(){
+  accountCheck();if(!U()||!D())return;
+  startChats();startNotifs();
+  if(pendingPost&&role()&&typeof userAccessStatus!=='undefined'&&userAccessStatus==='active'&&typeof window.openMobileHisabPlatform==='function'){
+    var id=pendingPost;pendingPost=null;
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+    window.openMobileHisabPlatform('community');
+    setTimeout(function(){communityRender();focusPost(id,true);},350);
+  }
+},1500);
 })();
 </script>
+
 </body>
 </html>
 
