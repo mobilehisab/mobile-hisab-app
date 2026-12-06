@@ -6528,16 +6528,26 @@ function marketplaceDraftControlHtml(e){
     '</div>';
 }
 function marketplaceListingDocId(entryId){
-  return encodeURIComponent(String(userShopId||'')+'_'+String(entryId||''));
+  // Use Firebase Auth UID consistently: Firestore rules bind ownerUid/shopId to auth.uid.
+  const owner=(fbUser && fbUser.uid) ? fbUser.uid : userShopId;
+  return encodeURIComponent(String(owner||'')+'_'+String(entryId||''));
 }
 async function setMarketplaceListing(entry, shouldPublish){
-  if(!fbDb || !fbUser || !userShopId || userRole!=='shop' || userAccessStatus!=='active'){
-    throw new Error('Active shopkeeper cloud session required');
+  if(!fbDb || !fbUser || !fbUser.uid || userRole!=='shop' || userAccessStatus!=='active' || isAdminShopView()){
+    throw new Error('Active shop-owner Firebase session required');
   }
+  if(!entry || !entry.id) throw new Error('Inventory record ID missing');
+  const ownerUid=String(fbUser.uid);
   const ref=fbDb.collection('marketplaceListings').doc(marketplaceListingDocId(entry.id));
   if(!shouldPublish){ await ref.delete(); return; }
-  const payload=buildPublicMarketplaceListing(entry,shopProfile,fbUser.uid);
-  if(!payload) throw new Error('Ye mobile available listing ke liye eligible nahi hai');
+  const payload=buildPublicMarketplaceListing(entry,shopProfile,ownerUid);
+  if(!payload) throw new Error('Mobile available nahi: brand/model/quantity/stock status check karein');
+  // Keep both ownership fields exactly aligned with the authenticated account.
+  payload.ownerUid=ownerUid;
+  payload.shopId=ownerUid;
+  payload.inventoryId=String(entry.id);
+  payload.listingStatus='available';
+  payload.updatedAtClient=new Date().toISOString();
   await ref.set(payload,{merge:false});
 }
 async function syncMarketplaceListingsToCloud(){
@@ -8626,6 +8636,42 @@ function saveEntry(){
   if(!ok){
     showSaveError('saveErrorBanner', getSaveFailMessage());
     return; // sheet stays open, form data untouched, nothing was lost
+  }
+
+  // Publish only after the inventory transaction has committed successfully.
+  // This avoids wrapper timing/race issues and supports both new and edited stock.
+  const publishBox=document.getElementById('entryMarketplacePublishCheck');
+  const publishRequested=!!(publishBox && publishBox.checked && userRole==='shop' && !isAdminShopView());
+  if(publishBox) publishBox.checked=false;
+  if(publishRequested){
+    const publishIds=editingId
+      ? [String(editingId)]
+      : candidate.slice(0,1+document.querySelectorAll('#extraBuyList .extra-piece-block').length).map(function(x){return String(x.id);});
+    Promise.resolve().then(async function(){
+      let done=0, failures=[];
+      for(const id of publishIds){
+        const row=inventory.find(function(x){return String(x.id)===id;});
+        if(!row) continue;
+        try{
+          await setMarketplaceListing(row,true);
+          row.marketplaceEnabled=true;
+          done++;
+        }catch(err){
+          console.error('Marketplace publish after save failed',err);
+          failures.push(String(err && (err.code || err.message) || 'unknown error'));
+        }
+      }
+      if(done){
+        await saveInventory();
+        render();
+        showToast(done+' mobile(s) Marketplace par publish ho gaye.');
+      }
+      if(failures.length){
+        showToast(done ? done+' publish ho gaye; baqi fail: '+failures[0] : 'Entry save ho gayi, Marketplace publish fail: '+failures[0]);
+      }else if(!done){
+        showToast('Entry save ho gayi, lekin publish ke liye koi eligible mobile nahi mila.');
+      }
+    }).catch(function(err){console.error('Marketplace publish task failed',err);showToast('Marketplace error: '+String(err && (err.code||err.message)||'unknown'));});
   }
 
   // Only brand-new stock saves create Rate Book history rows. Editing an existing
@@ -16186,52 +16232,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
    restoreBusinessApp();
  },true);
 
- var baseSave=window.saveEntry;
- if(typeof baseSave==='function'&&!baseSave.__phase32Wrapped){
-   var saveWithMarketplace=function(){
-     var checkbox=document.getElementById('entryMarketplacePublishCheck');
-     var wants=!!(checkbox&&checkbox.checked);
-     var editing=(typeof editingId!=='undefined'&&editingId!=null&&String(editingId)!=='')?String(editingId):'';
-     var before=new Set((typeof inventory!=='undefined'&&Array.isArray(inventory)?inventory:[]).map(function(x){return String(x&&x.id||'');}));
-     var result=baseSave.apply(this,arguments);
-     if(checkbox)checkbox.checked=false;
-     if(!wants)return result;
-     setTimeout(async function(){
-       try{
-         var rows=(typeof inventory!=='undefined'&&Array.isArray(inventory)?inventory:[]);
-         var targets=rows.filter(function(x){return x&&x.id&&(editing?String(x.id)===editing:!before.has(String(x.id)));});
-         if(!targets.length){toast('Mobile save nahi hua ya required fields incomplete hain. Entry check karein.');return;}
-         if(typeof userRole==='undefined'||userRole!=='shop'||(typeof isAdminShopView==='function'&&isAdminShopView())){
-           toast('Mobile save ho gaya, lekin Marketplace publishing sirf shop owner account se ho sakti hai.');return;
-         }
-         if(!navigator.onLine){toast('Mobile save ho gaya. Internet connect hone par Marketplace se publish karein.');return;}
-         if(typeof fbUser==='undefined'||!fbUser||typeof fbDb==='undefined'||!fbDb){
-           toast('Mobile save ho gaya, lekin Firebase account connected nahi. Login/session check karein.');return;
-         }
-         if(typeof userAccessStatus==='undefined'||userAccessStatus!=='active'){
-           toast('Shop account active status mein nahi. Account access check karein.');return;
-         }
-         var published=0,failures=[];
-         for(var i=0;i<targets.length;i++){
-           var e=targets[i];
-           if(e.sold||(typeof isReturnedSale==='function'&&isReturnedSale(e))||Number(e.quantity||0)<=0){failures.push('Mobile available nahi: '+(e.model||e.brand||e.id));continue;}
-           try{await setMarketplaceListing(e,true);e.marketplaceEnabled=true;published++;}
-           catch(err){console.error('Phase 32 publish failed',err);failures.push(String(err&&(err.code||err.message)||'unknown error'));}
-         }
-         if(published){
-           if(typeof saveInventory==='function')await saveInventory();else if(typeof schedulePush==='function')schedulePush();
-           if(typeof render==='function')render();
-           toast(published+' mobile(s) Marketplace par publish ho gaye.');
-         }
-         if(failures.length)toast(published?published+' publish ho gaye; '+failures.length+' fail. Error: '+failures[0]:'Mobile save ho gaya, Marketplace publish fail: '+failures[0]);
-         else if(!published)toast('Marketplace par koi mobile publish nahi hua. Mobile availability check karein.');
-       }catch(err){console.error('Phase 32 publish controller error',err);toast('Marketplace publishing error: '+String(err&&(err.code||err.message)||'unknown'));}
-     },180);
-     return result;
-   };
-   saveWithMarketplace.__phase32Wrapped=true;
-   window.saveEntry=saveWithMarketplace;
- }
+ // Publishing is performed inside the real saveEntry transaction above; no wrapper race.
  try{
    if(typeof setMarketplaceListing==='function')window.setMarketplaceListing=setMarketplaceListing;
    if(typeof syncMarketplaceListingsToCloud==='function')window.syncMarketplaceListingsToCloud=syncMarketplaceListingsToCloud;
