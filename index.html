@@ -16085,6 +16085,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
  if(typeof originalSave==='function'&&!window.__phase26SaveWrapped){
   window.__phase26SaveWrapped=true;
   window.saveEntry=function(){
+    if(window.__MH_MARKETPLACE_PUBLISH_V2) return originalSave.apply(this,arguments);
    var checkbox=document.getElementById('entryMarketplacePublishCheck');
    var publish=!!(checkbox&&checkbox.checked&&typeof userRole!=='undefined'&&userRole==='shop'&&!(typeof isAdminShopView==='function'&&isAdminShopView()));
    var inventoryNow=(typeof inventory!=='undefined' && Array.isArray(inventory))?inventory:(Array.isArray(window.inventory)?window.inventory:[]);
@@ -16138,6 +16139,103 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
  function boot(){injectEntryPublish();ensureProfile();bindFeed();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
  var mo=new MutationObserver(function(){injectEntryPublish();bindFeed();});mo.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script id="phase32-marketplace-close-and-publish-controller">
+(function(){
+ 'use strict';
+ if(window.__MH_PHASE32_CONTROLLER__) return;
+ window.__MH_PHASE32_CONTROLLER__=true;
+ window.__MH_MARKETPLACE_PUBLISH_V2=true;
+ function toast(message){
+   try{ if(typeof window.showToast==='function') window.showToast(message); else alert(message); }
+   catch(e){ console.warn(message); }
+ }
+ function restoreBusinessApp(){
+   var hub=document.getElementById('personalAccountHome');
+   var app=document.querySelector('.app');
+   var appRoot=document.getElementById('app');
+   var fab=document.getElementById('fabAdd');
+   var profile=document.getElementById('publicShopProfilePanel');
+   var manager=document.getElementById('shopMarketplaceManager');
+   if(profile) profile.style.setProperty('display','none','important');
+   if(manager) manager.style.setProperty('display','none','important');
+   if(hub){
+     hub.style.setProperty('display','none','important');
+     hub.style.setProperty('visibility','hidden','important');
+     hub.querySelectorAll('[data-personal-screen]').forEach(function(screen){screen.style.display='none';});
+   }
+   [app,appRoot].forEach(function(node){
+     if(!node)return;
+     node.classList.remove('hidden');
+     node.style.setProperty('display','block','important');
+     node.style.setProperty('visibility','visible','important');
+     node.style.setProperty('opacity','1','important');
+   });
+   if(fab){fab.style.setProperty('display','flex','important');fab.style.setProperty('visibility','visible','important');}
+   var overlay=document.getElementById('accountOverlay');if(overlay)overlay.classList.add('hidden');
+   var menu=document.getElementById('menuDropdown');if(menu)menu.classList.remove('show');
+   document.body.style.overflow='';document.documentElement.style.overflow='';
+   document.body.classList.remove('modal-open','no-scroll');
+   try{if(typeof window.enforceAppLock==='function'&&typeof window.appLockConfig!=='undefined')window.enforceAppLock();}catch(e){}
+ }
+ document.addEventListener('click',function(ev){
+   var close=ev.target&&ev.target.closest?ev.target.closest('#platformHubClose,#marketplaceCloseX,#publicShopProfileCloseX,#publicShopProfileBack,#shopMarketplaceCloseX,#shopMarketplaceBack'):null;
+   if(!close)return;
+   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+   restoreBusinessApp();
+ },true);
+
+ var baseSave=window.saveEntry;
+ if(typeof baseSave==='function'&&!baseSave.__phase32Wrapped){
+   var saveWithMarketplace=function(){
+     var checkbox=document.getElementById('entryMarketplacePublishCheck');
+     var wants=!!(checkbox&&checkbox.checked);
+     var editing=(typeof editingId!=='undefined'&&editingId!=null&&String(editingId)!=='')?String(editingId):'';
+     var before=new Set((typeof inventory!=='undefined'&&Array.isArray(inventory)?inventory:[]).map(function(x){return String(x&&x.id||'');}));
+     var result=baseSave.apply(this,arguments);
+     if(checkbox)checkbox.checked=false;
+     if(!wants)return result;
+     setTimeout(async function(){
+       try{
+         var rows=(typeof inventory!=='undefined'&&Array.isArray(inventory)?inventory:[]);
+         var targets=rows.filter(function(x){return x&&x.id&&(editing?String(x.id)===editing:!before.has(String(x.id)));});
+         if(!targets.length){toast('Mobile save nahi hua ya required fields incomplete hain. Entry check karein.');return;}
+         if(typeof userRole==='undefined'||userRole!=='shop'||(typeof isAdminShopView==='function'&&isAdminShopView())){
+           toast('Mobile save ho gaya, lekin Marketplace publishing sirf shop owner account se ho sakti hai.');return;
+         }
+         if(!navigator.onLine){toast('Mobile save ho gaya. Internet connect hone par Marketplace se publish karein.');return;}
+         if(typeof fbUser==='undefined'||!fbUser||typeof fbDb==='undefined'||!fbDb){
+           toast('Mobile save ho gaya, lekin Firebase account connected nahi. Login/session check karein.');return;
+         }
+         if(typeof userAccessStatus==='undefined'||userAccessStatus!=='active'){
+           toast('Shop account active status mein nahi. Account access check karein.');return;
+         }
+         var published=0,failures=[];
+         for(var i=0;i<targets.length;i++){
+           var e=targets[i];
+           if(e.sold||(typeof isReturnedSale==='function'&&isReturnedSale(e))||Number(e.quantity||0)<=0){failures.push('Mobile available nahi: '+(e.model||e.brand||e.id));continue;}
+           try{await setMarketplaceListing(e,true);e.marketplaceEnabled=true;published++;}
+           catch(err){console.error('Phase 32 publish failed',err);failures.push(String(err&&(err.code||err.message)||'unknown error'));}
+         }
+         if(published){
+           if(typeof saveInventory==='function')await saveInventory();else if(typeof schedulePush==='function')schedulePush();
+           if(typeof render==='function')render();
+           toast(published+' mobile(s) Marketplace par publish ho gaye.');
+         }
+         if(failures.length)toast(published?published+' publish ho gaye; '+failures.length+' fail. Error: '+failures[0]:'Mobile save ho gaya, Marketplace publish fail: '+failures[0]);
+         else if(!published)toast('Marketplace par koi mobile publish nahi hua. Mobile availability check karein.');
+       }catch(err){console.error('Phase 32 publish controller error',err);toast('Marketplace publishing error: '+String(err&&(err.code||err.message)||'unknown'));}
+     },180);
+     return result;
+   };
+   saveWithMarketplace.__phase32Wrapped=true;
+   window.saveEntry=saveWithMarketplace;
+ }
+ try{
+   if(typeof setMarketplaceListing==='function')window.setMarketplaceListing=setMarketplaceListing;
+   if(typeof syncMarketplaceListingsToCloud==='function')window.syncMarketplaceListingsToCloud=syncMarketplaceListingsToCloud;
+ }catch(e){console.warn('Marketplace functions exposure failed',e);}
 })();
 </script>
 </body>
@@ -17505,6 +17603,7 @@ html body #personalAccountHome [data-personal-screen]{font-family:var(--mh-font)
  var prior=window.saveEntry;
  if(typeof prior==='function'&&!prior.__phase29Wrapped){
   var wrapped=function(){
+    if(window.__MH_MARKETPLACE_PUBLISH_V2) return prior.apply(this,arguments);
    var box=document.getElementById('entryMarketplacePublishCheck');
    var wants=!!(box&&box.checked);
    var before=new Set((Array.isArray(window.inventory)?window.inventory:[]).map(function(x){return String(x&&x.id||'');}));
