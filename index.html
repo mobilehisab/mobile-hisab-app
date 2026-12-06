@@ -9835,7 +9835,30 @@ document.getElementById('btnReportsPdf').onclick = function(){
     '.summary-table td{border:none;padding:4px 8px;}'+
     '.summary-table .net td{border-top:2px solid #333;font-weight:bold;font-size:14px;}'+
     '@media print{ body{padding:0;} }'+
-    '</style></head><body>'+
+    '</style>
+<style id="phase34-marketplace-home-card-match">
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card{
+  width:100%;min-width:0;box-sizing:border-box;margin:0 0 12px 0;
+  cursor:default;position:relative;
+}
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card .card-title{overflow-wrap:anywhere;}
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card .marketplace-public-shop{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-top:1px solid var(--border,#e3e5eb);padding-top:10px;margin-top:10px;
+  font-size:12px;min-width:0;
+}
+#personalAccountHome #marketplaceListingsFeed .marketplace-public-shop button{
+  border:0;background:transparent;color:var(--accent);padding:0;text-align:left;
+  font:inherit;font-weight:750;text-decoration:underline;cursor:pointer;min-width:0;
+  overflow-wrap:anywhere;
+}
+#personalAccountHome #marketplaceListingsFeed .marketplace-public-shop span{white-space:nowrap;opacity:.72;}
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card .marketplace-draft-control,
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card .card-actions,
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card .add-piece-btn,
+#personalAccountHome #marketplaceListingsFeed .marketplace-home-card .multi-select-mark{display:none!important;}
+</style>
+</head><body>'+
     '<h1>Mobile Hisab — Sales Report</h1>'+
     '<div class="sub">'+rangeLabel+(brand!=='all'?(' • Brand: '+brand):'')+' • Banaya gaya: '+formatDateDisplay(todayISO())+'</div>'+
     '<h2>Sales</h2>'+
@@ -15630,9 +15653,41 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     rows.sort(function(a,b){return String(b.updatedAtClient||'').localeCompare(String(a.updatedAtClient||''));});
     if(!rows.length){host.innerHTML='<div class="market-empty-state"><div style="font-size:27px;margin-bottom:7px">📱</div><div style="font-weight:800">'+(allListings.length?'Koi matching mobile nahi mili':'Abhi koi public mobile listing available nahi')+'</div><div style="font-size:12px;margin-top:6px">'+(allListings.length?'Search ya category filter change karein.':'Jab shopkeepers mobiles publish karenge, woh yahan nazar aayengi.')+'</div></div>';return;}
     host.innerHTML=rows.map(function(x){
-      var title=[x.brand,x.model].filter(Boolean).join(' ');
-      var specs=[x.ram&&('RAM '+x.ram),x.storage&&x.storage,x.condition,x.batteryHealth&&('Battery '+x.batteryHealth),x.status].filter(Boolean);
-      return '<article class="market-listing-card"><div class="market-card-top"><div class="market-card-title">'+esc(title||'Mobile phone')+'</div><div class="market-card-price">'+esc(money(x.priceRange))+'</div></div><div class="market-card-specs">'+specs.map(function(t){return '<span class="market-spec">'+esc(t)+'</span>';}).join('')+'</div><div class="market-card-footer"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'" style="border:0;background:transparent;color:var(--accent,#f59e0b);padding:0;text-align:left;font:inherit;font-weight:750;text-decoration:underline;cursor:pointer;">🏪 '+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(x.quantity||1)+' pcs</span></div></article>';
+      // Build the same public-safe card structure and class names used by Home stock cards.
+      // Never pass private inventory fields (buy, IMEI, expenses, notes, seller/customer) here.
+      var pub={
+        id:'public-'+String(x.id||''),
+        brand:String(x.brand||''),
+        model:String(x.model||''),
+        range:String(x.priceRange||''),
+        quantity:Number(x.quantity||1),
+        status:String(x.status||''),
+        statusDetail:String(x.status||''),
+        condition:String(x.condition||''),
+        ram:String(x.ram||''),
+        storage:String(x.storage||''),
+        battery:String(x.batteryHealth||''),
+        batteryHealth:String(x.batteryHealth||''),
+        sold:false,
+        photos:Array.isArray(x.publicPhotos)?x.publicPhotos.filter(function(u){return typeof u==='string' && /^https:\/\//i.test(u);}).slice(0,5):[]
+      };
+      var title=esc(pub.brand+' '+pub.model);
+      var specBadges='';
+      try{specBadges=typeof pieceSpecBadges==='function'?pieceSpecBadges(pub):'';}catch(e){}
+      var statusBadges='';
+      try{statusBadges=typeof pieceStatusBadges==='function'?pieceStatusBadges(pub,false):'';}catch(e){}
+      var rangeHtml='';
+      try{rangeHtml=typeof prominentSellRangeHtml==='function'?prominentSellRangeHtml(pub.range):'<div class="sell-range-prominent"><span class="range-label">Sell Range</span><span class="range-value">Rs. '+esc(pub.range)+'</span></div>';}catch(e){}
+      var photoHtml='';
+      try{photoHtml=typeof cardPhotoHtml==='function'?cardPhotoHtml(pub):'';}catch(e){}
+      return '<article class="card marketplace-home-card">'+
+        '<div class="card-title">'+title+'</div>'+
+        rangeHtml+
+        photoHtml+
+        (statusBadges?'<div class="badges">'+statusBadges+'</div>':'')+
+        (specBadges?'<div class="badges spec-badges">'+specBadges+'</div>':'')+
+        '<div class="marketplace-public-shop"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'">🏪 '+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(pub.quantity)+' pcs</span></div>'+
+      '</article>';
     }).join('');
   }
   window.startMarketplaceFeed=function(force){
