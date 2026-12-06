@@ -8494,6 +8494,12 @@ function saveEntry(){
     lastUpdated: todayStr()
   };
 
+  // Marketplace preference is part of the inventory record itself. Capture it
+  // before committing so it survives local save, edit, reload and cloud sync.
+  const entryMarketplaceBox = document.getElementById('entryMarketplacePublishCheck');
+  const marketplacePublishRequested = !!(entryMarketplaceBox && entryMarketplaceBox.checked && userRole==='shop' && !isAdminShopView());
+  data.marketplaceEnabled = marketplacePublishRequested && !formState.isSold;
+
   if(formState.isSold){
     data.sold = true;
     data.saleDate = getDateTimeValue('f-saledate');
@@ -8669,40 +8675,44 @@ function saveEntry(){
     return; // sheet stays open, form data untouched, nothing was lost
   }
 
-  // Publish only after the inventory transaction has committed successfully.
-  // This avoids wrapper timing/race issues and supports both new and edited stock.
-  const publishBox=document.getElementById('entryMarketplacePublishCheck');
-  const publishRequested=!!(publishBox && publishBox.checked && userRole==='shop' && !isAdminShopView());
-  if(publishBox) publishBox.checked=false;
-  if(publishRequested){
+  // Publish/unpublish after the inventory record is safely committed.
+  // The preference is already stored in candidate inventory above, so it is
+  // not lost if Firestore is temporarily unavailable or a publish write fails.
+  if(userRole==='shop' && !isAdminShopView()){
     const publishIds=editingId
       ? [String(editingId)]
       : candidate.slice(0,1+document.querySelectorAll('#extraBuyList .extra-piece-block').length).map(function(x){return String(x.id);});
     Promise.resolve().then(async function(){
-      let done=0, failures=[];
+      let published=0, unpublished=0, failures=[];
       for(const id of publishIds){
         const row=inventory.find(function(x){return String(x.id)===id;});
         if(!row) continue;
         try{
-          await setMarketplaceListing(row,true);
-          row.marketplaceEnabled=true;
-          done++;
+          if(row.marketplaceEnabled && !row.sold && !isReturnedSale(row) && Number(row.quantity||0)>0){
+            await setMarketplaceListing(row,true);
+            published++;
+          }else{
+            await setMarketplaceListing(row,false);
+            unpublished++;
+          }
         }catch(err){
           console.error('Marketplace publish after save failed',err);
           failures.push(String(err && (err.code || err.message) || 'unknown error'));
         }
       }
-      if(done){
-        await saveInventory();
-        render();
-        showToast(done+' mobile(s) Marketplace par publish ho gaye.');
-      }
+      await saveInventory();
+      render();
       if(failures.length){
-        showToast(done ? done+' publish ho gaye; baqi fail: '+failures[0] : 'Entry save ho gayi, Marketplace publish fail: '+failures[0]);
-      }else if(!done){
-        showToast('Entry save ho gayi, lekin publish ke liye koi eligible mobile nahi mila.');
+        showToast('Entry save ho gayi; Marketplace cloud publish pending: '+failures[0]+'. Checkbox محفوظ hai — internet/rules theek honay par Refresh karein.');
+      }else if(published){
+        showToast(published+' mobile(s) Marketplace par publish ho gaye.');
+      }else if(unpublished){
+        showToast('Entry save ho gayi; Marketplace listing off hai.');
       }
-    }).catch(function(err){console.error('Marketplace publish task failed',err);showToast('Marketplace error: '+String(err && (err.code||err.message)||'unknown'));});
+    }).catch(function(err){
+      console.error('Marketplace publish task failed',err);
+      showToast('Entry save ho gayi; Marketplace sync pending: '+String(err && (err.code||err.message)||'unknown'));
+    });
   }
 
   // Only brand-new stock saves create Rate Book history rows. Editing an existing
@@ -16202,6 +16212,13 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
   var wrap=document.createElement('label');wrap.id='entryMarketplacePublish';wrap.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 13px;margin:0 0 12px;border:1px solid var(--border,#555);border-radius:12px;background:var(--card,#222);font-size:13px;line-height:1.4;';
   wrap.innerHTML='<input id="entryMarketplacePublishCheck" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent,#f59e0b);"><span><strong>Marketplace par bhi publish karein</strong><small style="display:block;opacity:.7;margin-top:3px;">Sirf public mobile details share hongi. Buy price, IMEI aur private details hidden rahengi.</small></span>';
   save.parentNode.parentNode.insertBefore(wrap,save.parentNode);
+  var box=wrap.querySelector('#entryMarketplacePublishCheck');
+  try{
+    var id=(typeof editingId!=='undefined'&&editingId)?String(editingId):'';
+    var rows=(typeof inventory!=='undefined'&&Array.isArray(inventory))?inventory:[];
+    var current=id?rows.find(function(x){return String(x.id)===id;}):null;
+    box.checked=!!(current&&current.marketplaceEnabled);
+  }catch(e){console.warn('Marketplace checkbox state restore failed',e);} 
  }
  var originalSave=window.saveEntry;
  if(typeof originalSave==='function'&&!window.__phase26SaveWrapped){
