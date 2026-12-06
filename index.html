@@ -1385,6 +1385,15 @@ body.mh-urdu-mode .analytics-sheet .analytics-detail-row > :last-child{flex:0 0 
 </style>
 
 <style id="iphone-safe-area-fix">html,body{padding-top:0!important;}body{overflow-x:hidden;}.app>header{padding-top:env(safe-area-inset-top,0px)!important;}.app>header .header-top{padding-top:calc(11px + env(safe-area-inset-top,0px))!important;min-height:calc(86px + env(safe-area-inset-top,0px))!important;}.menu-dropdown{height:100dvh!important;min-height:100vh!important;padding-top:env(safe-area-inset-top,0px)!important;box-sizing:border-box!important;}.menu-profile{padding-top:calc(25px + env(safe-area-inset-top,0px))!important;}@supports (padding-top:constant(safe-area-inset-top)){.app>header{padding-top:constant(safe-area-inset-top)!important;}.app>header .header-top{padding-top:calc(11px + constant(safe-area-inset-top))!important;min-height:calc(86px + constant(safe-area-inset-top))!important;}.menu-dropdown{padding-top:constant(safe-area-inset-top)!important;}.menu-profile{padding-top:calc(25px + constant(safe-area-inset-top))!important;}}</style>
+<style id="iphone-safe-area-top-stability">
+/* iOS standalone/PWA: reserve the notch/status-bar area at the document level. */
+@supports (-webkit-touch-callout: none) {
+  html { min-height:100%; background:var(--bg,#f3f4f6); }
+  body { min-height:100%; padding-top:env(safe-area-inset-top, 0px)!important; box-sizing:border-box!important; }
+  .app { min-height:calc(100dvh - env(safe-area-inset-top, 0px))!important; }
+  .app>header { scroll-margin-top:env(safe-area-inset-top, 0px); }
+}
+</style>
 <style id="iphone-safe-area-pages-fix">
 /* iPhone notch/Dynamic-Island safe area for every full-screen sheet/page. */
 .overlay{padding-top:env(safe-area-inset-top,0px)!important;box-sizing:border-box!important;}
@@ -13825,7 +13834,10 @@ function attemptPush(){
     // A Firestore transaction serializes concurrent device writes. Each device
     // merges its pending records against the latest committed cloud document
     // instead of replacing arrays based on an old snapshot.
-    fbDb.runTransaction(async function(tx){
+    // Firestore transactions can remain pending on iOS when the network or
+    // Firestore connection stalls. Never leave the UI stuck on “Saving”.
+    let syncWatchdog=null;
+    const transactionPromise=fbDb.runTransaction(async function(tx){
       const snap=await tx.get(shopRef);
       const remote=snap.exists?(snap.data()||{}):{};
       window.__remoteSyncTombstones=Array.isArray(remote.syncTombstones)?remote.syncTombstones:[];
@@ -13843,7 +13855,16 @@ function attemptPush(){
       const payload=Object.assign({},localPayload,{recycleBin:mergedRecycleBin,inventory:mergedInventory.map(function(e){const c=Object.assign({},e);delete c.photos;return c;}),expenses:mergedExpenses,manualDues:mergedManualDues,manualDuePayments:mergedManualDuePayments,syncTombstones:tombstones,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
       tx.set(shopRef,payload,{merge:true});
       return {inventory:mergedInventory,expenses:mergedExpenses,manualDues:mergedManualDues,manualDuePayments:mergedManualDuePayments,recycleBin:mergedRecycleBin};
-    }).then(function(result){
+    });
+    const boundedTransaction=new Promise(function(resolve,reject){
+      syncWatchdog=setTimeout(function(){
+        const timeoutError=new Error('Cloud sync timed out after 30 seconds. Local data is saved; check internet and retry.');
+        timeoutError.code='deadline-exceeded';
+        reject(timeoutError);
+      },30000);
+      transactionPromise.then(resolve,reject);
+    });
+    boundedTransaction.then(function(result){
       const localPhotosById={};inventory.forEach(function(e){if(e.photos&&e.photos.length)localPhotosById[e.id]=e.photos;});
       // Merge transaction results into current state too, so changes made while
       // the request was in flight are retained and pushed in the next pass.
@@ -13862,7 +13883,7 @@ function attemptPush(){
       }
       if(localVersion>lastPushedVersion){setAccountSyncStatus('mazeed local changes sync ho rahi hain…','saving');attemptPush();}
       else {setAccountSyncStatus('sab devices par sync ho gaya', 'ok');flushCloudHistoryQueue();autoCloudBackupIfDue();}
-    }).catch(function(err){ console.error('Cloud push failed', err); if(hasUnresolvedSyncConflicts()){setAccountSyncStatus('sync conflict — Settings mein decision chahiye','error');updateSyncConflictBanner();}else setAccountSyncStatus(friendlyCloudSyncError(err,'Cloud save'), 'error'); });
+    }).catch(function(err){ console.error('Cloud push failed', err); if(hasUnresolvedSyncConflicts()){setAccountSyncStatus('sync conflict — Settings mein decision chahiye','error');updateSyncConflictBanner();}else setAccountSyncStatus(friendlyCloudSyncError(err,'Cloud save'), 'error'); }).finally(function(){ if(syncWatchdog)clearTimeout(syncWatchdog); });
   }, 1200);
 }
 
