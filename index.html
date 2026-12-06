@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -6548,7 +6548,7 @@ function adminCombinedShopBadge(e){
 }
 
 function marketplaceDraftControlHtml(e){
-  if(userRole!=='shop' || isAdminShopView()) return '';
+  if(!canPublishToMarketplace()) return '';
   const enabled=!!(e && e.marketplaceEnabled);
   const eligible=!!e && !e.sold && !isReturnedSale(e) && Number(e.quantity||0)>0;
   const label=enabled?'Public Listing: ON':'Publish on Marketplace';
@@ -6558,13 +6558,29 @@ function marketplaceDraftControlHtml(e){
     '<small>'+(enabled?'Public listing enabled — price/stock sync with cloud':'Publish this available mobile to the public marketplace')+'</small>'+
     '</div>';
 }
+// v261: Who may publish this device's own shop stock to the Marketplace.
+// The owner/admin account has userRole==='admin' (not 'shop'), which previously
+// made every publish path silently do nothing. Admin may publish only while
+// looking at their OWN shop (not while viewing another shop as admin).
+function canPublishToMarketplace(){
+  if(!fbUser || !fbUser.uid || userAccessStatus!=='active') return false;
+  if(userRole==='shop') return true;
+  return userRole==='admin' && !isAdminShopView();
+}
+function marketplaceBlockedReason(){
+  if(!fbUser || !fbUser.uid) return 'Marketplace publish ke liye cloud login zaroori hai.';
+  if(userRole==='user') return 'Normal user account se stock entry publish nahi hoti.';
+  if(userRole==='admin' && isAdminShopView()) return 'Aap kisi aur shop ko admin view mein dekh rahe hain. Apni shop par wapis aa kar publish karein.';
+  if(userAccessStatus!=='active') return 'Account active nahi hai, is liye publish nahi ho sakta.';
+  return 'Is account se Marketplace publish allowed nahi.';
+}
 function marketplaceListingDocId(entryId){
   // Use Firebase Auth UID consistently: Firestore rules bind ownerUid/shopId to auth.uid.
   const owner=(fbUser && fbUser.uid) ? fbUser.uid : userShopId;
   return encodeURIComponent(String(owner||'')+'_'+String(entryId||''));
 }
 async function setMarketplaceListing(entry, shouldPublish){
-  if(!fbDb || !fbUser || !fbUser.uid || userRole!=='shop' || userAccessStatus!=='active' || isAdminShopView()){
+  if(!fbDb || !fbUser || !fbUser.uid || !canPublishToMarketplace()){
     throw new Error('Active shop-owner Firebase session required');
   }
   if(!entry || !entry.id) throw new Error('Inventory record ID missing');
@@ -6582,7 +6598,7 @@ async function setMarketplaceListing(entry, shouldPublish){
   await ref.set(payload,{merge:false});
 }
 async function syncMarketplaceListingsToCloud(){
-  if(!fbDb || !fbUser || !userShopId || userRole!=='shop' || userAccessStatus!=='active' || !navigator.onLine) return;
+  if(!fbDb || !fbUser || !userShopId || !canPublishToMarketplace() || !navigator.onLine) return;
   const jobs=[];
   inventory.forEach(function(entry){
     if(!entry || !entry.id) return;
@@ -6599,7 +6615,7 @@ async function syncMarketplaceListingsToCloud(){
   if(jobs.length) await Promise.all(jobs);
 }
 async function toggleMarketplaceDraft(entryId){
-  if(isAdminShopView() || userRole!=='shop'){showToast('Sirf shop owner is setting ko change kar sakta hai.');return;}
+  if(!canPublishToMarketplace()){showToast(marketplaceBlockedReason());return;}
   const entry=inventory.find(function(x){return String(x.id)===String(entryId);});
   if(!entry){showToast('Inventory entry nahi mili.');return;}
   const enable=!entry.marketplaceEnabled;
@@ -8497,7 +8513,12 @@ function saveEntry(){
   // Marketplace preference is part of the inventory record itself. Capture it
   // before committing so it survives local save, edit, reload and cloud sync.
   const entryMarketplaceBox = document.getElementById('entryMarketplacePublishCheck');
-  const marketplacePublishRequested = !!(entryMarketplaceBox && entryMarketplaceBox.checked && userRole==='shop' && !isAdminShopView());
+  const marketplaceCheckedByUser = !!(entryMarketplaceBox && entryMarketplaceBox.checked);
+  const marketplacePublishRequested = marketplaceCheckedByUser && canPublishToMarketplace();
+  if(marketplaceCheckedByUser && !marketplacePublishRequested){
+    // Never fail silently: tell the person why the entry will not go public.
+    setTimeout(function(){showToast('Entry save hogi, lekin Marketplace par publish nahi hogi: '+marketplaceBlockedReason());},400);
+  }
   data.marketplaceEnabled = marketplacePublishRequested && !formState.isSold;
 
   if(formState.isSold){
@@ -8678,7 +8699,7 @@ function saveEntry(){
   // Publish/unpublish after the inventory record is safely committed.
   // The preference is already stored in candidate inventory above, so it is
   // not lost if Firestore is temporarily unavailable or a publish write fails.
-  if(userRole==='shop' && !isAdminShopView()){
+  if(canPublishToMarketplace()){
     const publishIds=editingId
       ? [String(editingId)]
       : candidate.slice(0,1+document.querySelectorAll('#extraBuyList .extra-piece-block').length).map(function(x){return String(x.id);});
@@ -15733,7 +15754,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     setStatus('Public marketplace se listings load ho rahi hain…');
     try{
       // Simple equality query avoids requiring a composite Firestore index.
-      unsubscribe=db.collection('marketplaceListings').where('listingStatus','==','available').limit(100).onSnapshot(function(snapshot){
+      unsubscribe=db.collection('marketplaceListings').where('listingStatus','==','available').limit(500).onSnapshot(function(snapshot){
         allListings=[];
         snapshot.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;if(d.listingStatus==='available')allListings.push(d);});
         render();
@@ -15800,7 +15821,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
     }).join('');
   }
   function open(){
-    if(typeof userRole==='undefined' || userRole!=='shop' || (typeof isAdminShopView==='function' && isAdminShopView())){if(typeof showToast==='function')showToast('Marketplace management sirf shop owner account mein available hai.');return;}
+    if(typeof canPublishToMarketplace!=='function' || !canPublishToMarketplace()){if(typeof showToast==='function')showToast(typeof marketplaceBlockedReason==='function'?marketplaceBlockedReason():'Marketplace management available nahi.');return;}
     if(menu)menu.classList.add('hidden');
     panel.style.display='block';document.body.style.overflow='hidden';render();
   }
