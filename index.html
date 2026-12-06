@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -16539,6 +16539,12 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 .tk{font-style:normal;font-size:11px;margin-left:3px}.tk.s{color:#7fe3ff;font-weight:800}
 .mh-th-f{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border,#d8dce3)}
 </style>
+<style id="phase34-css">
+#publicShopProfilePanel,#mhThread,#mhShop{--card:var(--surface,#fff)}
+#publicShopProfilePanel{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+#mhPill{display:none;position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:2147483200;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 15px;background:#e11d48;color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#mhBanner{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483640;padding:12px 14px;border-radius:14px;background:#191b22;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style>
 <script id="phase33-social">
 (function(){
 'use strict';
@@ -16557,9 +16563,26 @@ function noop(){}
 var seenUid='',postsUnsub=null,chatsUnsub=null,notifUnsub=null,posts=[],chatList=[],notifs=[],openCm={},cmCache={},drafts={},thread=null,shared=null,focusId='',notified={},chatsReady=false,notifReady=false,pendingPost=null;
 try{var q=new URLSearchParams(location.search).get('post');if(q&&/^[A-Za-z0-9]{8,40}$/.test(q))pendingPost=q;}catch(e){}
 
+var unreadC=0,unreadM=0;
+function pill(){
+  var el=$('mhPill');
+  if(!el){el=document.createElement('button');el.id='mhPill';el.type='button';document.body.appendChild(el);
+    el.addEventListener('click',function(){if(typeof window.openMobileHisabPlatform==='function')window.openMobileHisabPlatform(unreadC?'chats':'community');});}
+  var n=unreadC+unreadM;el.style.display=n?'flex':'none';
+  el.textContent=(unreadC?'💬 '+unreadC+' naye':'')+(unreadC&&unreadM?'  ':'')+(unreadM?'🔔 '+unreadM:'');
+}
+function banner(text,tab){
+  var b=$('mhBanner');
+  if(!b){b=document.createElement('div');b.id='mhBanner';document.body.appendChild(b);
+    b.addEventListener('click',function(){b.style.display='none';if(b.dataset.tab&&typeof window.openMobileHisabPlatform==='function')window.openMobileHisabPlatform(b.dataset.tab);});}
+  b.textContent=text;b.dataset.tab=tab||'';b.style.display='block';clearTimeout(b._t);b._t=setTimeout(function(){b.style.display='none';},9000);
+  try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}
+}
 function setBadge(kind,n){
   var sel=kind==='chats'?'[data-personal-tab="chats"],#btnOpenChats':'[data-personal-tab="community"],#btnOpenCommunity';
   document.querySelectorAll(sel).forEach(function(el){var b=el.querySelector('.mh-badge');if(!b){b=document.createElement('b');b.className='mh-badge';el.appendChild(b);}b.textContent=n>99?'99+':n;b.style.display=n>0?'':'none';});
+  if(kind==='chats')unreadC=n;else unreadM=n;
+  try{pill();}catch(e){}
 }
 function accountCheck(){
   var u=U(),id=u?u.uid:'';if(id===seenUid)return;seenUid=id;
@@ -16680,7 +16703,7 @@ function startNotifs(){
     var first=!notifReady;notifReady=true;notifs=[];
     s.forEach(function(x){var n=x.data()||{};n.id=x.id;notifs.push(n);});
     notifs.sort(function(a,b){return b.at-a.at;});
-    if(!first)s.docChanges().forEach(function(ch){if(ch.type==='added'){var n=ch.doc.data()||{};toast('💬 '+(n.fromName||'Kisi')+' ne aapki post par comment kiya');}});
+    if(!first)s.docChanges().forEach(function(ch){if(ch.type==='added'){var n=ch.doc.data()||{};banner('🔔 '+(n.fromName||'Kisi')+' ne aapki post par comment kiya','community');}});
     setBadge('community',notifs.length);drawNotifBar();
   },noop);
 }
@@ -16706,7 +16729,7 @@ function startChats(){
       if(c.lastFrom!==u.uid){
         if(c.lastAt>((c.delivered&&c.delivered[u.uid])||0)){var o={};o['delivered.'+u.uid]=Math.max(Date.now(),c.lastAt);d.collection('chats').doc(c.id).update(o).catch(noop);}
         if(isOpen&&!document.hidden)markSeen(c);
-        else if(!first&&un>0&&c.lastAt>(notified[c.id]||0))toast('💬 '+otherName(c)+': '+String(c.lastMessage||'').slice(0,40));
+        else if(!first&&un>0&&c.lastAt>(notified[c.id]||0))banner('💬 '+otherName(c)+': '+String(c.lastMessage||'').slice(0,60),'chats');
       }
       notified[c.id]=Math.max(notified[c.id]||0,c.lastAt);
     });
