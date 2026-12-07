@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -15792,6 +15792,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
       return !q || hay.indexOf(q)!==-1;
     });
     rows.sort(function(a,b){return String(b.updatedAtClient||'').localeCompare(String(a.updatedAtClient||''));});
+    try{if(window.mhApplyFilters)rows=window.mhApplyFilters(rows);if(window.mhSortRows)rows=window.mhSortRows(rows);}catch(e){console.warn('Marketplace filter failed',e);}
     if(!rows.length){host.innerHTML='<div class="market-empty-state"><div style="font-size:27px;margin-bottom:7px">📱</div><div style="font-weight:800">'+(allListings.length?'Koi matching mobile nahi mili':'Abhi koi public mobile listing available nahi')+'</div><div style="font-size:12px;margin-top:6px">'+(allListings.length?'Search ya category filter change karein.':'Jab shopkeepers mobiles publish karenge, woh yahan nazar aayengi.')+'</div></div>';return;}
     host.innerHTML=rows.map(function(x){
       // Build the same public-safe card structure and class names used by Home stock cards.
@@ -15823,12 +15824,13 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
       try{photoHtml=typeof cardPhotoHtml==='function'?cardPhotoHtml(pub):'';}catch(e){}
       return '<article class="card marketplace-home-card">'+
         '<div class="card-title">'+title+'</div>'+
+        (window.mhBadgeHtml?window.mhBadgeHtml(x):'')+
         rangeHtml+
         photoHtml+
         (statusBadges?'<div class="badges">'+statusBadges+'</div>':'')+
         (specBadges?'<div class="badges spec-badges">'+specBadges+'</div>':'')+
         (x.description?'<div class="mh-desc">'+esc(x.description)+'</div>':'')+
-        '<div class="marketplace-public-shop"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'"><span class="mh-av">'+esc(String(x.shopName||'S').trim().charAt(0).toUpperCase())+'</span>'+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(pub.quantity)+' pcs</span></div>'+(window.mhChatBtnHtml?window.mhChatBtnHtml(x):'')+(window.mhEditBtnHtml?window.mhEditBtnHtml(x):'')+
+        '<div class="marketplace-public-shop"><button type="button" data-public-shop="'+esc(x.shopId||'')+'" data-shop-name="'+esc(x.shopName||'Mobile shop')+'" data-shop-city="'+esc(x.city||'')+'"><span class="mh-av">'+esc(String(x.shopName||'S').trim().charAt(0).toUpperCase())+'</span>'+esc(x.shopName||'Mobile shop')+'</button><span>Available · '+esc(pub.quantity)+' pcs</span></div>'+(window.mhChatBtnHtml?window.mhChatBtnHtml(x):'')+(window.mhEditBtnHtml?window.mhEditBtnHtml(x):'')+(window.mhCardExtras?window.mhCardExtras(x):'')+
       '</article>';
     }).join('');
   }
@@ -16563,6 +16565,185 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 .tk{font-style:normal;font-size:11px;margin-left:3px}.tk.s{color:#7fe3ff;font-weight:800}
 .mh-th-f{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border,#d8dce3)}
 </style>
+<style id="phase36-css">
+#mhFilters{margin:0 0 12px}
+.mh-tips{border:1px solid var(--border,#e2e5eb);border-radius:12px;padding:9px 12px;margin-bottom:8px;background:var(--surface,#fff);font-size:13px}
+.mh-tips summary{font-weight:800;cursor:pointer}.mh-tips ul{margin:8px 0 2px;padding-left:18px;line-height:1.55}
+.mh-frow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.mh-frow select,.mh-frow button{flex:0 0 auto;border:1px solid var(--border,#e2e5eb);border-radius:999px;padding:8px 12px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px;font-weight:700}
+.mh-frow button.on{background:#ed1c24;border-color:#ed1c24;color:#fff}
+.mh-badges{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mh-ver,.mh-feat,.mh-rep{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px}
+.mh-ver{background:#e6f6ec;color:#12803c}.mh-feat{background:#fff4d6;color:#a45d00}.mh-rep{background:#fde8ec;color:#c0183c}
+.mh-report-btn{margin-top:8px;width:100%;border:0;background:transparent;color:#8a90a0;font-size:12px;font-weight:700;padding:6px}
+#mhReport{display:none;position:fixed;inset:0;z-index:2147483650;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
+.mh-rbox{width:100%;max-width:520px;background:#fff;color:#191b22;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.mh-rbox button{border:1px solid #e2e5eb;background:#fff;color:#191b22;border-radius:12px;padding:12px;font-weight:700;font-size:14px}.mh-rbox .x{border:0;color:#8a90a0}
+#mhShopExtras{margin:0 0 14px;padding:12px;border:1px solid var(--border,#e2e5eb);border-radius:14px;background:var(--surface,#fff);color:var(--text,#191b22)}
+.mh-xhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.mh-adm{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mh-adm button{border:1px solid var(--border,#e2e5eb);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+.mh-rv{margin:10px 0}.mh-rv textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:9px;border:1px solid var(--border,#e2e5eb);border-radius:10px;background:transparent;color:inherit;font:inherit}
+.mh-stars button{border:0;background:transparent;font-size:28px;color:#c9ced8;padding:0 3px}.mh-stars button.on{color:#f5a300}
+</style>
+<script id="phase36-trust">
+(function(){
+'use strict';
+function $(i){return document.getElementById(i);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function U(){return (typeof fbUser!=='undefined'&&fbUser&&fbUser.uid)?fbUser:null;}
+function D(){return (typeof fbDb!=='undefined'&&fbDb)?fbDb:null;}
+function role(){return (typeof userRole!=='undefined')?userRole:'';}
+function toast(m){if(typeof showToast==='function')showToast(m);}
+function fail(e){toast('Nahi ho saka'+(e&&e.code?': '+e.code:''));}
+function now(){return Date.now();}
+function myName(){try{return String((typeof shopProfile!=='undefined'&&shopProfile&&shopProfile.shopName)||(typeof userPersonalName!=='undefined'&&userPersonalName)||(U()&&U().displayName)||'User').slice(0,60);}catch(e){return 'User';}}
+var meta={},reports={},F={city:'',brand:'',price:'',pta:'',cond:'',ver:false,sort:'new'};
+var PR={u20:[0,20000],m20:[20000,40000],m40:[40000,70000],m70:[70000,100000],m100:[100000,1e12]};
+function sid(x){return String(x.shopId||x.ownerUid||'');}
+function isFeat(id){var m=meta[id];return !!(m&&m.featuredUntil>now());}
+function isVer(id){var m=meta[id];return !!(m&&m.verified);}
+function rerender(){if(typeof window.startMarketplaceFeed==='function')window.startMarketplaceFeed(false);}
+function priceOf(x){try{var n=parsePrice(marketplaceMaxPrice(x.priceRange));return n===null?null:n;}catch(e){return null;}}
+function ptaOf(x){var t=(x.status||'')+' '+(x.condition||'');if(/non[\s-]?pta/i.test(t))return 'non';return /pta/i.test(t)?'pta':'';}
+function condOf(x){var m=String(x.condition||'').match(/(\d+(?:\.\d+)?)\s*\/\s*10/);return m?parseFloat(m[1]):null;}
+function key(v){return String(v||'').trim().toLowerCase();}
+
+/* ---- filters ---- */
+function opts(id,list,all){
+  var el=$(id);if(!el)return;var sig=list.map(function(v){return v[0];}).join('|');if(el.dataset.sig===sig)return;
+  el.dataset.sig=sig;var cur=el.value;
+  el.innerHTML='<option value="">'+all+'</option>'+list.map(function(v){return '<option value="'+esc(v[0])+'">'+esc(v[1])+'</option>';}).join('');el.value=cur;
+}
+function uniq(rows,f){var m={};rows.forEach(function(x){var v=String(x[f]||'').trim();if(v&&!m[key(v)])m[key(v)]=v;});return Object.keys(m).sort().map(function(k){return [k,m[k]];});}
+window.mhApplyFilters=function(rows){
+  opts('mhFCity',uniq(rows,'city'),'City');opts('mhFBrand',uniq(rows,'brand'),'Brand');
+  return rows.filter(function(x){
+    if(F.city&&key(x.city)!==F.city)return false;
+    if(F.brand&&key(x.brand)!==F.brand)return false;
+    if(F.pta&&ptaOf(x)!==F.pta)return false;
+    if(F.ver&&!isVer(sid(x)))return false;
+    if(F.price){var r=PR[F.price],p=priceOf(x);if(p===null||p<r[0]||p>=r[1])return false;}
+    if(F.cond){var c=condOf(x);if(c===null||c<parseFloat(F.cond))return false;}
+    return true;
+  });
+};
+window.mhSortRows=function(rows){
+  rows.sort(function(a,b){
+    var fa=isFeat(sid(a))?1:0,fb=isFeat(sid(b))?1:0;if(fa!==fb)return fb-fa;
+    if(F.sort==='low'||F.sort==='high'){var pa=priceOf(a),pb=priceOf(b);pa=pa===null?1e12:pa;pb=pb===null?1e12:pb;return F.sort==='low'?pa-pb:pb-pa;}
+    return String(b.updatedAtClient||'').localeCompare(String(a.updatedAtClient||''));
+  });
+  return rows;
+};
+function ensureFilters(){
+  var feed=$('marketplaceListingsFeed');if(!feed||!feed.parentNode||$('mhFilters'))return;
+  var el=document.createElement('div');el.id='mhFilters';
+  el.innerHTML='<details class="mh-tips"><summary>🛡️ Safety tips</summary><ul><li>Pehle seller se in-app chat karein, number ya paisa jaldi share na karein.</li><li>Mobile ko aamne-saamne, kisi public jagah ya dukan par dekhein.</li><li>Paisay dene se pehle IMEI, PTA status aur box/bill check karein.</li><li>Advance ya token kisi anjaan ko na bhejein.</li><li>Kuch shak ho to "🚩 Report this listing" dabayein.</li></ul></details>'+
+  '<div class="mh-frow"><select id="mhFCity" data-f="city"></select><select id="mhFBrand" data-f="brand"></select>'+
+  '<select data-f="price"><option value="">Price</option><option value="u20">Under 20k</option><option value="m20">20k – 40k</option><option value="m40">40k – 70k</option><option value="m70">70k – 1 lac</option><option value="m100">1 lac+</option></select>'+
+  '<select data-f="pta"><option value="">PTA</option><option value="pta">PTA approved</option><option value="non">Non-PTA</option></select>'+
+  '<select data-f="cond"><option value="">Condition</option><option value="9">Like new (9+)</option><option value="8">8+</option><option value="7">7+</option></select>'+
+  '<select data-f="sort"><option value="new">Newest</option><option value="low">Price: low → high</option><option value="high">Price: high → low</option></select>'+
+  '<button type="button" id="mhFVer">✓ Verified</button><button type="button" id="mhFClear">Reset</button></div>';
+  feed.parentNode.insertBefore(el,feed);
+  el.addEventListener('change',function(ev){var f=ev.target.getAttribute&&ev.target.getAttribute('data-f');if(!f)return;F[f]=ev.target.value;rerender();});
+  el.addEventListener('click',function(ev){
+    if(ev.target.id==='mhFVer'){F.ver=!F.ver;ev.target.className=F.ver?'on':'';rerender();}
+    if(ev.target.id==='mhFClear'){F={city:'',brand:'',price:'',pta:'',cond:'',ver:false,sort:'new'};el.querySelectorAll('select').forEach(function(s){s.value=s.getAttribute('data-f')==='sort'?'new':'';});$('mhFVer').className='';rerender();}
+  });
+}
+
+/* ---- badges + report ---- */
+window.mhBadgeHtml=function(x){
+  var id=sid(x),h='';
+  if(isFeat(id))h+='<span class="mh-feat">⭐ Featured</span>';
+  if(isVer(id))h+='<span class="mh-ver">✓ Verified</span>';
+  if(role()==='admin'&&reports[id])h+='<span class="mh-rep">🚩 '+reports[id]+' reports</span>';
+  return h?'<div class="mh-badges">'+h+'</div>':'';
+};
+window.mhCardExtras=function(x){
+  var u=U();if(!u||x.ownerUid===u.uid)return '';
+  return '<button type="button" class="mh-report-btn" data-lid="'+esc(encodeURIComponent(String(x.ownerUid||'')+'_'+String(x.inventoryId||'')))+'" data-sid="'+esc(sid(x))+'">🚩 Report this listing</button>';
+};
+function reportSheet(lid,shop){
+  var el=$('mhReport');if(!el){el=document.createElement('div');el.id='mhReport';document.body.appendChild(el);}
+  var R=['Fake / scam','Galat qeemat ya info','Mobile pehle se bik chuka','Misleading photos / description','Kuch aur'];
+  el.innerHTML='<div class="mh-rbox"><b>Report kyun kar rahe hain?</b>'+R.map(function(r){return '<button type="button" data-r="'+esc(r)+'">'+esc(r)+'</button>';}).join('')+'<button type="button" class="x" data-r="">Cancel</button></div>';
+  el.style.display='flex';
+  el.onclick=function(ev){
+    var b=ev.target.closest&&ev.target.closest('button');if(!b&&ev.target!==el)return;
+    el.style.display='none';if(!b||!b.getAttribute('data-r'))return;
+    D().collection('reports').add({listingId:lid,shopId:shop,reason:b.getAttribute('data-r'),from:U().uid,at:now()})
+      .then(function(){toast('Report bhej di gayi. Shukriya.');}).catch(fail);
+  };
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('.mh-report-btn');if(!b)return;
+  ev.preventDefault();ev.stopPropagation();if(!U()||!D()){toast('Report ke liye login zaroori hai.');return;}
+  reportSheet(b.getAttribute('data-lid'),b.getAttribute('data-sid'));
+},true);
+
+/* ---- shop page: verified / featured / reviews ---- */
+function drawExtras(id){
+  var box=$('mhShopExtras'),u=U(),d=D();if(!box||box.dataset.sid!==id||!u||!d||!id)return;
+  d.collection('shopReviews').doc(id).collection('items').orderBy('at','desc').limit(50).get().then(function(s){
+    var rows=[],sum=0;s.forEach(function(x){var v=x.data()||{};v.id=x.id;rows.push(v);sum+=Number(v.rating)||0;});
+    var m=meta[id]||{},adm=role()==='admin',own=u.uid===id,mine=rows.filter(function(r){return r.id===u.uid;})[0];
+    var h='<div class="mh-xhead">'+(m.verified?'<span class="mh-ver">✓ Verified shop</span>':'')+(isFeat(id)?'<span class="mh-feat">⭐ Featured</span>':'')+(rows.length?'<b>★ '+(sum/rows.length).toFixed(1)+'</b><small>('+rows.length+' reviews)</small>':'<small>Abhi koi review nahi</small>')+'</div>';
+    if(adm)h+='<div class="mh-adm"><button type="button" data-a="ver">'+(m.verified?'Verification hatayein':'✓ Verify karein')+'</button><button type="button" data-a="f7">⭐ Feature 7 din</button><button type="button" data-a="f30">⭐ 30 din</button><button type="button" data-a="f0">Feature band</button></div>';
+    if(!own)h+='<div class="mh-rv"><div class="mh-stars" data-v="'+(mine?mine.rating:0)+'">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-star="'+n+'" class="'+((mine&&mine.rating>=n)?'on':'')+'">★</button>';}).join('')+'</div><textarea id="mhRvText" maxlength="300" rows="2" placeholder="Review likhein (optional)">'+esc(mine?mine.text:'')+'</textarea><button type="button" class="mh-primary" data-a="rv">'+(mine?'Review update karein':'Review dein')+'</button></div>';
+    h+=rows.slice(0,10).map(function(r){return '<div class="mh-cm" style="margin:6px 0"><b>'+esc(r.name||'User')+'</b> <span style="color:#f5a300">'+'★'.repeat(Number(r.rating)||0)+'</span>'+(r.text?'<div>'+esc(r.text)+'</div>':'')+((r.id===u.uid||adm)?' <button type="button" data-a="rdel" data-rid="'+esc(r.id)+'" style="border:0;background:transparent;color:#d33">✕</button>':'')+'</div>';}).join('');
+    box.innerHTML=h;
+  }).catch(function(e){box.innerHTML='<small>Reviews load nahi hue ('+esc(e&&e.code||'')+')</small>';});
+}
+function shopExtras(id){
+  var cnt=$('publicShopProfileCount');if(!cnt||!cnt.parentNode)return;
+  var box=$('mhShopExtras');
+  if(!box){
+    box=document.createElement('div');box.id='mhShopExtras';cnt.parentNode.insertBefore(box,cnt);
+    box.addEventListener('click',function(ev){
+      var b=ev.target.closest&&ev.target.closest('button');if(!b)return;
+      var sidv=box.dataset.sid,u=U(),d=D();if(!u||!d)return;
+      var star=b.getAttribute('data-star');
+      if(star){var st=box.querySelector('.mh-stars');st.dataset.v=star;st.querySelectorAll('button').forEach(function(s){s.className=Number(s.getAttribute('data-star'))<=Number(star)?'on':'';});return;}
+      var a=b.getAttribute('data-a');if(!a)return;
+      var col=d.collection('shopReviews').doc(sidv).collection('items');
+      if(a==='rv'){
+        var v=Number(box.querySelector('.mh-stars').dataset.v)||0;if(!v){toast('Pehle stars chunein.');return;}
+        col.doc(u.uid).set({rating:v,text:String(($('mhRvText')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,300),name:myName(),at:now()})
+          .then(function(){toast('Review save ho gaya.');drawExtras(sidv);}).catch(fail);
+      }else if(a==='rdel'){
+        col.doc(b.getAttribute('data-rid')).delete().then(function(){drawExtras(sidv);}).catch(fail);
+      }else if(role()==='admin'){
+        var patch=a==='ver'?{verified:!(meta[sidv]&&meta[sidv].verified)}:{featuredUntil:a==='f0'?0:now()+(a==='f7'?7:30)*86400000};
+        d.collection('shopMeta').doc(sidv).set(patch,{merge:true}).then(function(){meta[sidv]=Object.assign({},meta[sidv],patch);toast('Update ho gaya.');drawExtras(sidv);rerender();}).catch(fail);
+      }
+    });
+  }
+  box.dataset.sid=id;box.innerHTML='<small>Load ho raha hai…</small>';drawExtras(id);
+}
+function wrapProfile(){
+  if(window.mhProfileChat&&window.mhProfileChat.__w)return;
+  var old=window.mhProfileChat;
+  var w=function(id,name){try{if(old)old(id,name);}catch(e){}try{shopExtras(String(id||''));}catch(e){console.warn(e);}};
+  w.__w=1;window.mhProfileChat=w;
+}
+
+/* ---- data ---- */
+function loadMeta(){
+  var d=D();if(!d||!U())return;
+  d.collection('shopMeta').get().then(function(s){meta={};s.forEach(function(x){meta[x.id]=x.data()||{};});rerender();}).catch(function(){});
+  if(role()==='admin')d.collection('reports').limit(500).get().then(function(s){reports={};s.forEach(function(x){var v=x.data()||{};if(v.shopId)reports[v.shopId]=(reports[v.shopId]||0)+1;});rerender();}).catch(function(){});
+}
+var loadedFor='';
+setInterval(function(){
+  ensureFilters();wrapProfile();
+  var u=U();if(u&&loadedFor!==u.uid&&D()){loadedFor=u.uid;loadMeta();}
+},1500);
+setInterval(loadMeta,300000);
+})();
+</script>
+
 <script id="phase35-edit">
 (function(){
 'use strict';
